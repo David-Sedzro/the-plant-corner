@@ -1,0 +1,942 @@
+{
+  "metadata": {
+    "version": "1.2.0",
+    "lastUpdated": "2026-12-03",
+    "description": "Combined JSON database for Ama's houseplant care tips, popular plant care guides, interactive symptom diagnostic tree, and shop recommendation category mappings."
+  },
+  "plantProblems": [
+    {
+      "id": "yellowing-leaves",
+      "title": "Yellowing Leaves",
+      "shortSummary": "Leaves turning pale or bright yellow, often starting from the bottom of the plant.",
+      "severity": "moderate",
+      "imageKey": "yellowing-leaves",
+      "tags": ["watering", "light", "nutrients", "stress"],
+      "quickCheck": "Check soil moisture 2 inches deep first—overwatering is the #1 culprit.",
+      "possibleCauses": [
+        {
+          "cause": "Overwatering",
+          "howToIdentify": "Soil stays wet for days, leaves feel soft or limp as they yellow, and lower leaves drop first.",
+          "solutions": [
+            "Stop watering immediately and let the top 2–3 inches of soil dry out completely.",
+            "Empty any standing water from the saucer or decorative cachepot.",
+            "Check drainage holes and repot into a faster-draining mix if soil stays soggy."
+          ],
+          "recommendedProductCategories": [
+            "drainage-pots",
+            "chunky-soil",
+            "moisture-meter"
+          ]
+        },
+        {
+          "cause": "Underwatering",
+          "howToIdentify": "Soil is bone dry and pulling away from the pot edges; yellow leaves feel dry or crispy.",
+          "solutions": [
+            "Water thoroughly until water drains from the bottom holes.",
+            "If soil is hydrophobic (water runs straight through), bottom-water in a tray for 20–30 minutes.",
+            "Establish a consistent check schedule rather than waiting for wilt."
+          ],
+          "recommendedProductCategories": ["watering-can", "moisture-meter"]
+        },
+        {
+          "cause": "Insufficient Light",
+          "howToIdentify": "Yellowing occurs mainly on the side facing away from the window, accompanied by slow or leggy growth.",
+          "solutions": [
+            "Move the plant closer to a bright, indirect light source.",
+            "Rotate the pot a quarter turn every 1–2 weeks for even exposure."
+          ],
+          "recommendedProductCategories": ["grow-light", "low-light-plants"]
+        },
+        {
+          "cause": "Nutrient Deficiency (Nitrogen or Iron)",
+          "howToIdentify": "Older leaves turn uniformly yellow (nitrogen) or new leaves yellow with green veins (iron/chlorosis) in a plant that hasn't been fertilized or repotted in over a year.",
+          "solutions": [
+            "Feed with a balanced liquid houseplant fertilizer diluted to half strength during spring and summer.",
+            "Refresh depleted potting soil every 1–2 years."
+          ],
+          "recommendedProductCategories": ["fertilizer", "potting-soil"]
+        },
+        {
+          "cause": "Natural Aging",
+          "howToIdentify": "Only 1–2 oldest bottom leaves yellow occasionally while new growth looks vibrant and healthy.",
+          "solutions": [
+            "Snip off the fully yellow leaf cleanly at the base with sterilized scissors.",
+            "No treatment needed—this is normal."
+          ],
+          "recommendedProductCategories": ["pruning-shears"]
+        }
+      ],
+      "preventionTips": [
+        "Always check soil moisture with your finger or a moisture meter before watering.",
+        "Use pots with drainage holes and well-aerated potting mix.",
+        "Fertilize lightly during active growing months."
+      ]
+    },
+    {
+      "id": "brown-leaf-tips",
+      "title": "Brown Leaf Tips & Crispy Edges",
+      "shortSummary": "Dry, papery brown tips or margins on otherwise green leaves—common on Calathea, ferns, and spider plants.",
+      "severity": "low",
+      "imageKey": "brown-leaf-tips",
+      "tags": ["humidity", "water-quality", "fertilizer", "watering"],
+      "quickCheck": "Feel the brown area: dry and crispy points to low humidity, salts, or underwatering; mushy dark brown points to overwatering.",
+      "possibleCauses": [
+        {
+          "cause": "Low Humidity",
+          "howToIdentify": "Tips turn dry and crispy, especially near heaters, air conditioners, or in dry indoor air.",
+          "solutions": [
+            "Place a humidifier nearby or group humidity-loving plants together.",
+            "Move the plant away from AC vents, fans, and drafty doors."
+          ],
+          "recommendedProductCategories": ["humidifier", "mister"]
+        },
+        {
+          "cause": "Tap Water Minerals & Salts",
+          "howToIdentify": "Sensitive plants develop brown tips despite good watering habits; white crust may appear on soil.",
+          "solutions": [
+            "Use filtered, distilled, or rainwater when possible.",
+            "Flush the soil every 2–3 months with clean water to wash out mineral buildup."
+          ],
+          "recommendedProductCategories": ["watering-can", "pruning-shears"]
+        },
+        {
+          "cause": "Fertilizer Burn",
+          "howToIdentify": "Sudden browning of tips and edges shortly after feeding, often with a salty crust on soil.",
+          "solutions": [
+            "Flush the soil thoroughly with plain water to leach excess salts.",
+            "Pause fertilizing for 4–6 weeks, then resume at half strength."
+          ],
+          "recommendedProductCategories": ["potting-soil", "fertilizer"]
+        },
+        {
+          "cause": "Inconsistent Watering",
+          "howToIdentify": "Plant alternates between bone-dry soil and heavy soaking.",
+          "solutions": [
+            "Water consistently when the top 1–2 inches of soil feel dry.",
+            "Trim dead brown tips along the natural leaf shape using clean scissors."
+          ],
+          "recommendedProductCategories": ["moisture-meter", "pruning-shears"]
+        }
+      ],
+      "preventionTips": [
+        "Keep indoor humidity steady for prayer plants and ferns.",
+        "Never fertilize dry soil.",
+        "Trim crispy tips cleanly without cutting into healthy green tissue."
+      ]
+    },
+    {
+      "id": "drooping-plants",
+      "title": "Drooping & Wilting Plants",
+      "shortSummary": "Stems and leaves hang limply, losing their natural perkiness.",
+      "severity": "moderate",
+      "imageKey": "drooping-plants",
+      "tags": ["watering", "root-health", "temperature", "shock"],
+      "quickCheck": "Check soil immediately: dry soil means thirst; wet soil means suffocated or rotting roots.",
+      "possibleCauses": [
+        {
+          "cause": "Severe Underwatering",
+          "howToIdentify": "Pot feels very light, soil is dry and cracked, and stems droop dramatically.",
+          "solutions": [
+            "Water deeply until water drains out, or bottom-water for 20–30 minutes.",
+            "Most thirsty plants perk back up within a few hours."
+          ],
+          "recommendedProductCategories": ["watering-can", "moisture-meter"]
+        },
+        {
+          "cause": "Overwatering / Oxygen-Starved Roots",
+          "howToIdentify": "Soil is wet and heavy, yet the plant is still drooping because damaged roots cannot absorb water.",
+          "solutions": [
+            "Stop watering and drain excess water.",
+            "Inspect roots and repot into fresh, well-draining soil if rotted."
+          ],
+          "recommendedProductCategories": ["drainage-pots", "chunky-soil"]
+        },
+        {
+          "cause": "Temperature Shock or Drafts",
+          "howToIdentify": "Sudden droop after moving the plant or placing it near cold drafts or direct AC airflow.",
+          "solutions": [
+            "Move to a steady, draft-free spot with comfortable indoor temperatures.",
+            "Give the plant a few days to recover before fertilizing or repotting."
+          ],
+          "recommendedProductCategories": ["easy-plants"]
+        },
+        {
+          "cause": "Rootbound Pot",
+          "howToIdentify": "Roots circle tightly around the root ball or poke out of drainage holes; soil dries out very quickly.",
+          "solutions": [
+            "Repot into a container 1–2 inches wider with fresh potting mix.",
+            "Gently loosen tightly coiled roots before repotting."
+          ],
+          "recommendedProductCategories": ["drainage-pots", "potting-soil"]
+        }
+      ],
+      "preventionTips": [
+        "Learn how light your pot feels when dry vs. freshly watered.",
+        "Keep plants out of direct AC blasts and harsh drafts.",
+        "Check root growth periodically and upsize when cramped."
+      ]
+    },
+    {
+      "id": "root-rot",
+      "title": "Root Rot",
+      "shortSummary": "Decay of the root system caused by prolonged soggy, oxygen-deprived soil.",
+      "severity": "high",
+      "imageKey": "root-rot",
+      "tags": ["watering", "fungal", "repotting", "emergency"],
+      "quickCheck": "Slip out the root ball: healthy roots are firm and light-colored; rotted roots are dark/black, mushy, and foul-smelling.",
+      "possibleCauses": [
+        {
+          "cause": "Chronic Overwatering & Poor Drainage",
+          "howToIdentify": "Soil stays wet for over a week, pot lacks drainage, stems darken at the base, and leaves yellow/droop.",
+          "solutions": [
+            "Remove the plant from its pot and gently rinse away soggy soil.",
+            "Trim all black, mushy roots back to firm healthy tissue using sterilized shears.",
+            "Repot into a clean pot with drainage holes using fresh, well-aerated soil."
+          ],
+          "recommendedProductCategories": [
+            "drainage-pots",
+            "chunky-soil",
+            "pruning-shears"
+          ]
+        },
+        {
+          "cause": "Oversized Pot",
+          "howToIdentify": "Small root system in a large pot where excess soil stays wet too long.",
+          "solutions": [
+            "Downsize to a pot only 1–2 inches wider than the remaining root ball.",
+            "Mix in extra perlite or bark for faster drainage."
+          ],
+          "recommendedProductCategories": ["drainage-pots", "soil-amendments"]
+        }
+      ],
+      "preventionTips": [
+        "Always use pots with drainage holes.",
+        "Empty standing water from saucers.",
+        "Use chunky, well-draining soil mixes."
+      ]
+    },
+    {
+      "id": "pests-and-insects",
+      "title": "Pests & Insects",
+      "shortSummary": "Mealybugs, spider mites, fungus gnats, scale, or aphids feeding on foliage or breeding in damp soil.",
+      "severity": "high",
+      "imageKey": "pests-and-insects",
+      "tags": [
+        "pests",
+        "mealybugs",
+        "spider-mites",
+        "fungus-gnats",
+        "quarantine"
+      ],
+      "quickCheck": "Check leaf undersides, stem joints, and soil surface for cottony white fuzz, fine webbing, sticky residue, or tiny flying insects.",
+      "possibleCauses": [
+        {
+          "cause": "Mealybugs",
+          "howToIdentify": "White, cottony clusters tucked into leaf joints and undersides; sticky residue.",
+          "solutions": [
+            "Isolate the plant away from other houseplants immediately.",
+            "Spot-treat pests with an alcohol-dipped cotton swab and spray with insecticidal soap or neem oil."
+          ],
+          "recommendedProductCategories": ["pest-spray", "leaf-care-tools"]
+        },
+        {
+          "cause": "Spider Mites",
+          "howToIdentify": "Fine webbing on undersides/stems and tiny yellow speckles on leaves.",
+          "solutions": [
+            "Rinse foliage gently, wipe leaves clean, and apply insecticidal soap or neem oil repeatedly over several weeks.",
+            "Raise humidity to discourage mites."
+          ],
+          "recommendedProductCategories": ["pest-spray", "humidifier"]
+        },
+        {
+          "cause": "Fungus Gnats",
+          "howToIdentify": "Tiny black flies hovering around the soil surface when disturbed.",
+          "solutions": [
+            "Let the top 2 inches of soil dry out between waterings.",
+            "Use sticky traps and treat soil pests appropriately."
+          ],
+          "recommendedProductCategories": ["pest-control", "moisture-meter"]
+        },
+        {
+          "cause": "Scale Insects",
+          "howToIdentify": "Small hard brown or tan bumps stuck to stems/veins with sticky honeydew.",
+          "solutions": [
+            "Isolate the plant, gently remove bumps, and treat with neem or horticultural oil."
+          ],
+          "recommendedProductCategories": ["pest-spray", "leaf-care-tools"]
+        }
+      ],
+      "preventionTips": [
+        "Quarantine new plants before placing them next to existing ones.",
+        "Wipe leaves regularly so you spot pests early.",
+        "Avoid chronically soggy topsoil."
+      ]
+    },
+    {
+      "id": "slow-growth",
+      "title": "Slow or Stunted Growth",
+      "shortSummary": "Plant stays green, but produces very few new leaves or much smaller leaves than before.",
+      "severity": "low",
+      "imageKey": "slow-growth",
+      "tags": ["light", "nutrients", "rootbound", "environment-fit"],
+      "quickCheck": "Check light distance first—many plants that survive in dim spots grow very slowly without brighter light.",
+      "possibleCauses": [
+        {
+          "cause": "Environment / Light Mismatch",
+          "howToIdentify": "Plant sits in a dim corner far from windows and pushes out tiny or infrequent leaves.",
+          "solutions": [
+            "Move closer to a bright indirect light source or add a grow light.",
+            "If the spot stays dim, consider low-light-tolerant plants or adjust expectations."
+          ],
+          "recommendedProductCategories": ["grow-light", "low-light-plants"]
+        },
+        {
+          "cause": "Rootbound Pot",
+          "howToIdentify": "Roots fill the pot tightly and growth stalls even with decent light.",
+          "solutions": [
+            "Repot into a slightly larger pot with fresh potting mix."
+          ],
+          "recommendedProductCategories": ["drainage-pots", "potting-soil"]
+        },
+        {
+          "cause": "Nutrient Deficiency",
+          "howToIdentify": "Old soil with no feeding over a long period.",
+          "solutions": [
+            "Feed lightly during active growth or refresh the soil."
+          ],
+          "recommendedProductCategories": ["fertilizer", "potting-soil"]
+        }
+      ],
+      "preventionTips": [
+        "Match each plant to the light levels your home actually has.",
+        "Keep dust off leaves so they can absorb light."
+      ]
+    },
+    {
+      "id": "leggy-growth",
+      "title": "Leggy & Stretched Stems",
+      "shortSummary": "Long stems with wide gaps between leaves as the plant reaches toward light.",
+      "severity": "low",
+      "imageKey": "leggy-growth",
+      "tags": ["light", "pruning", "propagation"],
+      "quickCheck": "Look for stretched stems leaning toward a window with smaller leaves or faded variegation.",
+      "possibleCauses": [
+        {
+          "cause": "Insufficient Light",
+          "howToIdentify": "Wide spacing between leaves and trailing/climbing stems stretching thin.",
+          "solutions": [
+            "Move to brighter indirect light or supplement with a grow light.",
+            "Trim long stems above a node to encourage bushier growth."
+          ],
+          "recommendedProductCategories": ["grow-light", "pruning-shears"]
+        }
+      ],
+      "preventionTips": [
+        "Rotate pots periodically for balanced light.",
+        "Trim leggy tips before they get overly sparse."
+      ]
+    },
+    {
+      "id": "leaf-spots-fungal",
+      "title": "Dark Leaf Spots & Fungal Issues",
+      "shortSummary": "Dark brown or black spots on leaves that spread or have yellow rings.",
+      "severity": "moderate",
+      "imageKey": "leaf-spots",
+      "tags": ["fungal", "airflow", "moisture"],
+      "quickCheck": "Check if leaves stay wet after watering/misting or sit crowded without airflow.",
+      "possibleCauses": [
+        {
+          "cause": "Fungal or Bacterial Leaf Spot",
+          "howToIdentify": "Dark spots on foliage worsened by wet leaves and stagnant air.",
+          "solutions": [
+            "Water at the soil base rather than wetting leaves.",
+            "Remove affected leaves with clean shears and improve airflow."
+          ],
+          "recommendedProductCategories": ["pruning-shears", "pest-spray"]
+        }
+      ],
+      "preventionTips": [
+        "Give plants space for air circulation.",
+        "Avoid leaving water sitting on leaves."
+      ]
+    },
+    {
+      "id": "sunburn-bleached-leaves",
+      "title": "Sunburned & Bleached Leaves",
+      "shortSummary": "Pale, washed-out, or scorched patches on leaves facing direct sun.",
+      "severity": "low",
+      "imageKey": "sunburn",
+      "tags": ["light", "sunburn", "placement"],
+      "quickCheck": "Check if bleached or scorched leaves face directly toward strong sunbeams.",
+      "possibleCauses": [
+        {
+          "cause": "Harsh Direct Sunlight",
+          "howToIdentify": "Bleached or crispy patches on sun-exposed leaves.",
+          "solutions": [
+            "Move slightly back from direct sun or diffuse light with a sheer curtain.",
+            "Acclimate plants gradually to brighter spots."
+          ],
+          "recommendedProductCategories": ["indoor-plants"]
+        }
+      ],
+      "preventionTips": [
+        "Acclimate plants slowly when moving to brighter windows."
+      ]
+    }
+  ],
+  "plantCareGuides": [
+    {
+      "id": "pothos",
+      "commonName": "Pothos",
+      "scientificName": "Epipremnum aureum",
+      "difficulty": "Beginner",
+      "petSafe": false,
+      "toxicityNote": "Toxic to cats and dogs if ingested.",
+      "summary": "Adaptable trailing vine great for beginners, shelves, and hanging planters.",
+      "care": {
+        "light": "Bright to medium indirect light; tolerates lower light.",
+        "water": "Water when top 2 inches of soil feel dry.",
+        "humidity": "Average household humidity.",
+        "temperature": "18°C–29°C (65°F–85°F).",
+        "soil": "Well-draining indoor potting mix.",
+        "fertilizer": "Lightly during active growing months.",
+        "repotting": "Every 1–2 years as roots fill the pot."
+      },
+      "commonProblems": ["yellowing-leaves", "root-rot", "leggy-growth"],
+      "proTips": ["Trimming above a node encourages fuller trailing stems."],
+      "recommendedProductCategories": [
+        "drainage-pots",
+        "potting-soil",
+        "easy-plants"
+      ]
+    },
+    {
+      "id": "monstera-deliciosa",
+      "commonName": "Monstera Deliciosa",
+      "scientificName": "Monstera deliciosa",
+      "difficulty": "Beginner",
+      "petSafe": false,
+      "toxicityNote": "Toxic to cats and dogs if chewed.",
+      "summary": "Bold tropical statement plant known for split leaves and lively growth.",
+      "care": {
+        "light": "Bright, indirect light.",
+        "water": "Water when top 2–3 inches of soil dry out.",
+        "humidity": "Moderate to high humidity.",
+        "temperature": "18°C–27°C (65°F–80°F).",
+        "soil": "Chunky, well-aerated mix.",
+        "fertilizer": "Monthly during active growth.",
+        "repotting": "Every 1–2 years."
+      },
+      "commonProblems": [
+        "yellowing-leaves",
+        "root-rot",
+        "slow-growth",
+        "sunburn-bleached-leaves"
+      ],
+      "proTips": ["Chunky soil with good drainage helps prevent root stress."],
+      "recommendedProductCategories": [
+        "chunky-soil",
+        "drainage-pots",
+        "moisture-meter"
+      ]
+    },
+    {
+      "id": "snake-plant",
+      "commonName": "Snake Plant",
+      "scientificName": "Dracaena trifasciata",
+      "difficulty": "Beginner",
+      "petSafe": false,
+      "toxicityNote": "Mildly toxic to cats and dogs if ingested.",
+      "summary": "Upright, low-maintenance plant that handles missed waterings and lower light well.",
+      "care": {
+        "light": "Low to bright indirect light.",
+        "water": "Allow soil to dry out thoroughly between waterings.",
+        "humidity": "Low to average indoor humidity.",
+        "temperature": "15°C–29°C (60°F–85°F).",
+        "soil": "Fast-draining mix.",
+        "fertilizer": "Lightly during warm/active months.",
+        "repotting": "Every 2–3 years."
+      },
+      "commonProblems": ["root-rot", "yellowing-leaves", "slow-growth"],
+      "proTips": [
+        "Avoid overwatering—let soil dry well before watering again."
+      ],
+      "recommendedProductCategories": [
+        "low-light-plants",
+        "drainage-pots",
+        "moisture-meter"
+      ]
+    },
+    {
+      "id": "calathea",
+      "commonName": "Calathea (Prayer Plant)",
+      "scientificName": "Goeppertia spp.",
+      "difficulty": "Intermediate",
+      "petSafe": true,
+      "toxicityNote": "Pet-friendly / non-toxic to cats and dogs.",
+      "summary": "Decorative patterned foliage sensitive to dry air and soggy soil.",
+      "care": {
+        "light": "Medium to bright indirect light; avoid harsh direct sun.",
+        "water": "Keep lightly moist without waterlogging.",
+        "humidity": "Moderate to high humidity helps prevent crispy edges.",
+        "temperature": "18°C–26°C (65°F–78°F).",
+        "soil": "Moisture-retentive yet breathable mix.",
+        "fertilizer": "Diluted feeding during active growth.",
+        "repotting": "Every 1–2 years."
+      },
+      "commonProblems": [
+        "brown-leaf-tips",
+        "pests-and-insects",
+        "drooping-plants"
+      ],
+      "proTips": ["Dry indoor air often causes crispy brown leaf tips."],
+      "recommendedProductCategories": ["humidifier", "mister", "pest-spray"]
+    },
+    {
+      "id": "peace-lily",
+      "commonName": "Peace Lily",
+      "scientificName": "Spathiphyllum spp.",
+      "difficulty": "Beginner",
+      "petSafe": false,
+      "toxicityNote": "Toxic to cats and dogs if ingested.",
+      "summary": "Lush green leaves that visibly droop when thirsty.",
+      "care": {
+        "light": "Medium to bright indirect light; tolerates lower light.",
+        "water": "Water when top inch of soil dries or leaves begin to droop.",
+        "humidity": "Moderate humidity.",
+        "temperature": "18°C–27°C (65°F–80°F).",
+        "soil": "Well-draining, moisture-holding mix.",
+        "fertilizer": "Periodic feeding during active growth.",
+        "repotting": "Every 1–2 years."
+      },
+      "commonProblems": [
+        "drooping-plants",
+        "brown-leaf-tips",
+        "yellowing-leaves"
+      ],
+      "proTips": ["Drooping is often an early thirst signal if soil is dry."],
+      "recommendedProductCategories": [
+        "moisture-meter",
+        "watering-can",
+        "low-light-plants"
+      ]
+    },
+    {
+      "id": "zz-plant",
+      "commonName": "ZZ Plant",
+      "scientificName": "Zamioculcas zamiifolia",
+      "difficulty": "Beginner",
+      "petSafe": false,
+      "toxicityNote": "Toxic to pets and humans if ingested.",
+      "summary": "Glossy, sturdy foliage suited to busy schedules and lower-light corners.",
+      "care": {
+        "light": "Low to bright indirect light.",
+        "water": "Let soil dry out completely between waterings.",
+        "humidity": "Average household humidity.",
+        "temperature": "18°C–27°C (65°F–80°F).",
+        "soil": "Well-draining mix.",
+        "fertilizer": "Lightly during active growth.",
+        "repotting": "Every 2–3 years."
+      },
+      "commonProblems": ["root-rot", "yellowing-leaves", "slow-growth"],
+      "proTips": [
+        "Too much water is the main risk; let the pot dry thoroughly."
+      ],
+      "recommendedProductCategories": [
+        "low-light-plants",
+        "easy-plants",
+        "drainage-pots"
+      ]
+    }
+  ],
+  "interactiveDiagnostic": {
+    "title": "Interactive Plant Doctor",
+    "description": "Answer a few quick questions about what you see on your plant and in its pot to get likely causes, care fixes, and helpful shop picks.",
+    "startNodeId": "q_primary_symptom",
+    "nodes": {
+      "q_primary_symptom": {
+        "type": "question",
+        "question": "What is the main issue you notice right now?",
+        "options": [
+          { "label": "Leaves turning yellow", "nextNodeId": "q_yellow_soil" },
+          {
+            "label": "Brown, crispy tips or edges",
+            "nextNodeId": "q_brown_type"
+          },
+          { "label": "Drooping or wilting", "nextNodeId": "q_droop_soil" },
+          {
+            "label": "Pests, webbing, fuzz, or sticky leaves",
+            "nextNodeId": "q_pest_sign"
+          },
+          {
+            "label": "Slow growth or stretched stems",
+            "nextNodeId": "q_growth_env"
+          },
+          {
+            "label": "Spots or sun-bleached patches",
+            "nextNodeId": "q_spots_sun"
+          }
+        ]
+      },
+      "q_yellow_soil": {
+        "type": "question",
+        "question": "How does the soil feel a couple of inches down?",
+        "options": [
+          {
+            "label": "Wet, soggy, or heavy",
+            "nextNodeId": "diag_overwatering_soil_pot"
+          },
+          { "label": "Very dry", "nextNodeId": "diag_underwatering" },
+          { "label": "Normal / lightly damp", "nextNodeId": "q_yellow_detail" }
+        ]
+      },
+      "q_yellow_detail": {
+        "type": "question",
+        "question": "Which leaves are turning yellow?",
+        "options": [
+          {
+            "label": "Just 1–2 oldest bottom leaves",
+            "nextNodeId": "diag_natural_aging"
+          },
+          {
+            "label": "Mostly on the side away from light",
+            "nextNodeId": "diag_low_light_env"
+          }
+        ]
+      },
+      "q_brown_type": {
+        "type": "question",
+        "question": "What do the brown tips or edges look like?",
+        "options": [
+          {
+            "label": "Dry and crispy on a humidity-loving plant",
+            "nextNodeId": "diag_dry_air_env"
+          },
+          {
+            "label": "Mushy or dark and spreading",
+            "nextNodeId": "diag_overwatering_soil_pot"
+          }
+        ]
+      },
+      "q_droop_soil": {
+        "type": "question",
+        "question": "Check the soil and pot:",
+        "options": [
+          { "label": "Dry soil and light pot", "nextNodeId": "diag_thirsty" },
+          {
+            "label": "Wet soil or poor drainage",
+            "nextNodeId": "diag_overwatering_soil_pot"
+          },
+          {
+            "label": "Near AC, draft, or recent move",
+            "nextNodeId": "diag_env_mismatch"
+          }
+        ]
+      },
+      "q_pest_sign": {
+        "type": "question",
+        "question": "What do you see on the plant or soil?",
+        "options": [
+          {
+            "label": "White cottony fuzz or webbing on leaves/stems",
+            "nextNodeId": "diag_foliage_pests"
+          },
+          {
+            "label": "Tiny flies around damp soil",
+            "nextNodeId": "diag_soil_gnats"
+          }
+        ]
+      },
+      "q_growth_env": {
+        "type": "question",
+        "question": "How is the plant's spot and pot size?",
+        "options": [
+          {
+            "label": "Dim spot / far from window / stretched stems",
+            "nextNodeId": "diag_low_light_env"
+          },
+          {
+            "label": "Roots crowded or pot feels too small",
+            "nextNodeId": "diag_pot_issue"
+          }
+        ]
+      },
+      "q_spots_sun": {
+        "type": "question",
+        "question": "What do the leaf marks look like?",
+        "options": [
+          {
+            "label": "Dark spots with damp leaves or poor airflow",
+            "nextNodeId": "diag_fungal_spots"
+          },
+          {
+            "label": "Bleached or scorched patches facing bright sun",
+            "nextNodeId": "diag_sunburn"
+          }
+        ]
+      },
+      "diag_overwatering_soil_pot": {
+        "type": "diagnosis",
+        "title": "Overwatering, Soil Drainage, or Pot Issue",
+        "urgency": "high",
+        "relatedProblemId": "root-rot",
+        "summary": "Heavy soil, lack of drainage holes, or watering too often keeps roots soggy and can lead to root rot.",
+        "immediateSteps": [
+          "Pause watering and empty any standing water.",
+          "Check drainage and inspect roots; repot into better-draining soil if soggy or rotted."
+        ],
+        "prevention": "Use pots with drainage holes, well-draining soil, and check moisture before watering.",
+        "recommendedProductCategories": [
+          "drainage-pots",
+          "chunky-soil",
+          "moisture-meter"
+        ]
+      },
+      "diag_underwatering": {
+        "type": "diagnosis",
+        "title": "Underwatering",
+        "urgency": "moderate",
+        "relatedProblemId": "yellowing-leaves",
+        "summary": "Dry soil is stressing the plant and causing older leaves to yellow.",
+        "immediateSteps": [
+          "Water thoroughly until excess drains out, or bottom-water dry soil so it absorbs evenly.",
+          "Remove fully yellowed leaves cleanly."
+        ],
+        "prevention": "Check soil moisture regularly before it dries completely.",
+        "recommendedProductCategories": ["watering-can", "moisture-meter"]
+      },
+      "diag_thirsty": {
+        "type": "diagnosis",
+        "title": "Thirsty / Needs a Deep Drink",
+        "urgency": "moderate",
+        "relatedProblemId": "drooping-plants",
+        "summary": "Dry soil has reduced water pressure in the stems and leaves.",
+        "immediateSteps": [
+          "Give a thorough drink and let excess water drain.",
+          "Check how quickly the plant perks back up over the next few hours."
+        ],
+        "prevention": "Water before the pot gets overly dry and light.",
+        "recommendedProductCategories": ["watering-can", "moisture-meter"]
+      },
+      "diag_natural_aging": {
+        "type": "diagnosis",
+        "title": "Normal Leaf Aging",
+        "urgency": "low",
+        "relatedProblemId": "yellowing-leaves",
+        "summary": "Occasional yellowing of 1–2 oldest bottom leaves is normal as plants grow.",
+        "immediateSteps": [
+          "Snip off the yellow leaf at the base with clean scissors."
+        ],
+        "prevention": "No changes needed if the rest of the plant looks healthy.",
+        "recommendedProductCategories": ["pruning-shears"]
+      },
+      "diag_low_light_env": {
+        "type": "diagnosis",
+        "title": "Light / Environment Mismatch",
+        "urgency": "low",
+        "relatedProblemId": "slow-growth",
+        "summary": "Your plant may not be getting enough light for steady growth in its current spot.",
+        "immediateSteps": [
+          "Move closer to bright indirect light or add a grow light.",
+          "If the spot stays low-light, consider a plant better suited to dim rooms."
+        ],
+        "prevention": "Match plant light needs to your room's actual light.",
+        "recommendedProductCategories": ["grow-light", "low-light-plants"]
+      },
+      "diag_dry_air_env": {
+        "type": "diagnosis",
+        "title": "Dry Air / Humidity Mismatch",
+        "urgency": "low",
+        "relatedProblemId": "brown-leaf-tips",
+        "summary": "Dry indoor air can crisp the tips of sensitive tropical foliage.",
+        "immediateSteps": [
+          "Increase local humidity or move away from drying vents/fans.",
+          "Trim crispy tips cleanly along the leaf edge."
+        ],
+        "prevention": "Pair humidity-loving plants with higher moisture or choose hardier foliage.",
+        "recommendedProductCategories": ["humidifier", "mister"]
+      },
+      "diag_env_mismatch": {
+        "type": "diagnosis",
+        "title": "Environment or Draft Stress",
+        "urgency": "low",
+        "relatedProblemId": "drooping-plants",
+        "summary": "Drafts, AC airflow, or sudden spot changes can stress foliage.",
+        "immediateSteps": [
+          "Place in a calmer, draft-free spot with steady conditions."
+        ],
+        "prevention": "Keep plants away from direct AC streams and harsh drafts.",
+        "recommendedProductCategories": ["easy-plants"]
+      },
+      "diag_pot_issue": {
+        "type": "diagnosis",
+        "title": "Pot Size / Repotting Needed",
+        "urgency": "moderate",
+        "relatedProblemId": "slow-growth",
+        "summary": "A cramped pot or worn-out soil can slow growth.",
+        "immediateSteps": [
+          "Repot into a slightly larger pot with fresh potting mix."
+        ],
+        "prevention": "Check roots periodically as the plant grows.",
+        "recommendedProductCategories": ["drainage-pots", "potting-soil"]
+      },
+      "diag_foliage_pests": {
+        "type": "diagnosis",
+        "title": "Leaf Pests Detected",
+        "urgency": "high",
+        "relatedProblemId": "pests-and-insects",
+        "summary": "Sap-sucking pests can weaken leaves and spread to nearby plants.",
+        "immediateSteps": [
+          "Separate the plant from others right away.",
+          "Wipe/remove visible pests and apply targeted pest care."
+        ],
+        "prevention": "Check leaves regularly and isolate new plants first.",
+        "recommendedProductCategories": ["pest-spray", "leaf-care-tools"]
+      },
+      "diag_soil_gnats": {
+        "type": "diagnosis",
+        "title": "Soil Gnats / Damp Topsoil",
+        "urgency": "moderate",
+        "relatedProblemId": "pests-and-insects",
+        "summary": "Consistently damp topsoil attracts soil gnats.",
+        "immediateSteps": [
+          "Allow the top layer of soil to dry out between waterings.",
+          "Use pest control and improve drainage/airflow."
+        ],
+        "prevention": "Avoid keeping topsoil constantly wet.",
+        "recommendedProductCategories": ["pest-control", "moisture-meter"]
+      },
+      "diag_fungal_spots": {
+        "type": "diagnosis",
+        "title": "Leaf Spots / Moisture & Airflow",
+        "urgency": "moderate",
+        "relatedProblemId": "leaf-spots-fungal",
+        "summary": "Wet leaves and stagnant air encourage leaf spots.",
+        "immediateSteps": [
+          "Water at the soil base, improve airflow, and remove damaged leaves."
+        ],
+        "prevention": "Keep foliage dry and give plants room to breathe.",
+        "recommendedProductCategories": ["pruning-shears", "pest-spray"]
+      },
+      "diag_sunburn": {
+        "type": "diagnosis",
+        "title": "Too Much Direct Sun",
+        "urgency": "low",
+        "relatedProblemId": "sunburn-bleached-leaves",
+        "summary": "Strong direct sunlight can bleach or scorch leaves.",
+        "immediateSteps": [
+          "Shift slightly out of direct sun or filter harsh rays."
+        ],
+        "prevention": "Gradually acclimate plants to brighter light.",
+        "recommendedProductCategories": ["indoor-plants"]
+      }
+    }
+  },
+  "shopRecommendations": {
+    "categories": {
+      "drainage-pots": {
+        "label": "Pots with Drainage",
+        "matchReason": "Helps prevent trapped water and supports healthier roots.",
+        "shopCategory": "pots-planters",
+        "productIds": []
+      },
+      "chunky-soil": {
+        "label": "Well-Draining & Chunky Mixes",
+        "matchReason": "Improves root oxygen and drainage when soil stays too wet.",
+        "shopCategory": "soil-accessories",
+        "productIds": []
+      },
+      "potting-soil": {
+        "label": "Potting Soil",
+        "matchReason": "Refreshes depleted soil or supports repotting.",
+        "shopCategory": "soil-accessories",
+        "productIds": []
+      },
+      "soil-amendments": {
+        "label": "Soil Amendments",
+        "matchReason": "Boosts aeration and drainage in heavy mixes.",
+        "shopCategory": "soil-accessories",
+        "productIds": []
+      },
+      "moisture-meter": {
+        "label": "Moisture & Watering Helpers",
+        "matchReason": "Takes the guesswork out of checking when soil needs water.",
+        "shopCategory": "soil-accessories",
+        "productIds": []
+      },
+      "watering-can": {
+        "label": "Watering Cans",
+        "matchReason": "Makes controlled, even watering easier.",
+        "shopCategory": "soil-accessories",
+        "productIds": []
+      },
+      "humidifier": {
+        "label": "Humidity & Mist Care",
+        "matchReason": "Helps ease dry-air stress on sensitive foliage.",
+        "shopCategory": "soil-accessories",
+        "productIds": []
+      },
+      "mister": {
+        "label": "Plant misters",
+        "matchReason": "Supports humidity-loving care routines.",
+        "shopCategory": "soil-accessories",
+        "productIds": []
+      },
+      "grow-light": {
+        "label": "Grow Lights",
+        "matchReason": "Adds extra light when natural window light is limited.",
+        "shopCategory": "soil-accessories",
+        "productIds": []
+      },
+      "low-light-plants": {
+        "label": "Low-Light Friendly Plants",
+        "matchReason": "Better suited to rooms with lower natural light.",
+        "shopCategory": "houseplants",
+        "productIds": []
+      },
+      "easy-plants": {
+        "label": "Beginner & Forgiving Plants",
+        "matchReason": "Great options if you want resilient everyday greenery.",
+        "shopCategory": "houseplants",
+        "productIds": []
+      },
+      "indoor-plants": {
+        "label": "Indoor Plants",
+        "matchReason": "Explore plants for bright or shaded indoor spaces.",
+        "shopCategory": "houseplants",
+        "productIds": []
+      },
+      "pest-spray": {
+        "label": "Pest Sprays & Treatments",
+        "matchReason": "Helps tackle sap-sucking pests on leaves and stems.",
+        "shopCategory": "soil-accessories",
+        "productIds": []
+      },
+      "pest-control": {
+        "label": "Pest Control",
+        "matchReason": "Helps manage soil and foliage pests.",
+        "shopCategory": "soil-accessories",
+        "productIds": []
+      },
+      "leaf-care-tools": {
+        "label": "Leaf Cleaning & Care",
+        "matchReason": "Helps wipe leaves clean and spot issues early.",
+        "shopCategory": "soil-accessories",
+        "productIds": []
+      },
+      "pruning-shears": {
+        "label": "Pruning & Trimming Tools",
+        "matchReason": "Useful for cleanly removing dead leaves or leggy tips.",
+        "shopCategory": "soil-accessories",
+        "productIds": []
+      },
+      "fertilizer": {
+        "label": "Plant Food & Fertilizers",
+        "matchReason": "Supports steady growth when plants are actively growing.",
+        "shopCategory": "soil-accessories",
+        "productIds": []
+      }
+    },
+    "products": []
+  }
+}

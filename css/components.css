@@ -1155,9 +1155,548 @@ html.js .site-header__theme-toggle {
 }
 
 .care-page-hero__title {
-  margin-bottom: 0;
+  margin-bottom: var(--space-sm);
   color: var(--color-link);
   font-size: clamp(2rem, 5vw, 3.25rem);
+}
+
+.care-page-hero__layout {
+  display: grid;
+  gap: var(--space-xl);
+  text-align: left;
+}
+
+.care-page-hero__eyebrow {
+  margin: 0 0 var(--space-xs);
+  color: var(--color-link);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.care-page-hero__description {
+  max-width: 38rem;
+  color: var(--color-text-secondary);
+}
+
+.care-page-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+.care-page-hero__secondary-link {
+  color: var(--color-link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* My Plant Shelf */
+.care-shelf-section {
+  padding-block: var(--space-lg) 0;
+}
+
+.care-shelf {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.care-shelf__title {
+  margin: 0;
+  font-size: var(--font-size-h3);
+}
+
+.care-shelf__list {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.care-shelf__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-background);
+}
+
+.care-shelf__status {
+  margin: var(--space-2xs) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.care-shelf__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.care-shelf__btn {
+  min-height: 2.25rem;
+  padding: var(--space-2xs) var(--space-sm);
+  font-size: var(--font-size-small);
+}
+
+/* Common Plant Problems Grid */
+.care-problems__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+}
+
+.care-problems__grid[hidden],
+.care-controls[hidden],
+.care-checker__result[hidden] {
+  display: none;
+}
+
+@media (min-width: 36em) {
+  .care-problems__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 60em) {
+  .care-problems__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.care-problem-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.care-problem-card:hover {
+  border-color: var(--color-link);
+  transform: translateY(-2px);
+}
+
+.care-problem-card__media {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background-color: var(--color-background);
+}
+
+.care-problem-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.care-problem-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-lg);
+  flex: 1;
+}
+
+.care-problem-card__category {
+  margin: 0;
+  color: var(--color-link);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.care-problem-card__title {
+  margin: 0;
+  font-size: var(--font-size-body);
+}
+
+.care-problem-card__summary {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  flex: 1;
+}
+
+.care-problem-card__cta {
+  align-self: flex-start;
+  margin-top: var(--space-xs);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-link);
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Ask Ama Troubleshooter */
+.care-checker-section {
+  background-color: var(--color-surface);
+}
+
+.care-checker__heading {
+  margin-bottom: var(--space-lg);
+}
+
+.care-checker {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.care-checker__fieldset {
+  padding: 0;
+  border: 0;
+}
+
+.care-checker__fieldset legend {
+  margin-bottom: var(--space-sm);
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.care-checker__symptoms {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+@media (min-width: 36em) {
+  .care-checker__symptoms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.care-checker__symptom {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 1.25rem;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 4.75rem;
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-background);
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.care-checker__symptom:hover {
+  border-color: var(--color-secondary);
+}
+
+.care-checker__symptom:focus-within {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.care-checker__symptom.is-selected {
+  border-color: var(--color-link);
+  box-shadow: inset 0 0 0 1px var(--color-link);
+}
+
+.care-checker__radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.care-checker__symptom-number {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 50%;
+  background-color: var(--color-surface);
+  color: var(--color-link);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+}
+
+.care-checker__symptom-text {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.care-checker__symptom-title {
+  color: var(--color-text-primary);
+  font-weight: 600;
+  line-height: var(--line-height-tight);
+}
+
+.care-checker__symptom-category {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.care-checker__symptom-indicator {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.care-checker__symptom.is-selected .care-checker__symptom-indicator {
+  border-color: var(--color-link);
+  background-color: var(--color-link);
+}
+
+.care-checker__disclaimer {
+  margin-top: var(--space-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.care-checker__result {
+  margin-top: var(--space-lg);
+}
+
+.care-checker__results-list {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.care-checker__card {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-background);
+}
+
+.care-checker__category {
+  margin: 0;
+  color: var(--color-link);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.care-checker__recommendation,
+.care-checker__contact {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.care-checker__product-name {
+  margin: 0;
+  font-weight: 700;
+}
+
+.care-checker__error {
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.care-followup {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  border-left: 3px solid var(--color-link);
+  background-color: var(--color-surface);
+}
+
+.care-followup__question {
+  margin: 0;
+  font-weight: 600;
+}
+
+.care-followup__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.care-followup__btn {
+  padding: var(--space-2xs) var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-small);
+  cursor: pointer;
+}
+
+.care-followup__btn.is-active {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.care-followup__answer {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+/* Searchable Care Guide Cards */
+.care-controls {
+  display: grid;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+
+.care-controls__search input {
+  width: 100%;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+}
+
+.care-controls__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.care-controls__pill {
+  padding: var(--space-2xs) var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-small);
+  cursor: pointer;
+}
+
+.care-controls__pill.is-active {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.care-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+}
+
+@media (min-width: 48em) {
+  .care-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-lg);
+  }
+}
+
+.care-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.care-card__category {
+  color: var(--color-link);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.care-card__title {
+  margin: 0;
+  font-size: var(--font-size-h3);
+}
+
+.care-card__summary {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.care-card__meta {
+  display: grid;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: var(--space-sm);
+  border-radius: var(--radius-md);
+  background-color: var(--color-background);
+  font-size: var(--font-size-small);
+}
+
+.care-card__meta div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.care-card__meta dt {
+  font-weight: 600;
+}
+
+.care-card__meta dd {
+  margin: 0;
+  color: var(--color-text-secondary);
+  text-align: right;
+}
+
+.care-card__tips {
+  margin: 0;
+  padding-left: var(--space-lg);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.care-guide__actions {
+  margin-top: auto;
+  padding-top: var(--space-xs);
+}
+
+.care-guide__shelf-btn.is-saved {
+  border-color: var(--color-link);
+  color: var(--color-link);
+}
+
+.product-card.is-highlighted {
+  border-color: var(--color-link);
+  box-shadow: 0 0 0 2px var(--color-link);
 }
 
 /* FAQ & Plant Care Hub */

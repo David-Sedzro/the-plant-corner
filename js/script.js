@@ -38,3 +38,65 @@ if (contactForm) {
     contactFormStatus.hidden = false;
   });
 }
+
+// === SECTION 2: Shop page category deep-linking (?category=...) ===
+const shopCatalog = document.querySelector(".shop-catalog");
+const categorySelect = document.querySelector('select[name="category"]');
+const productItems = document.querySelectorAll(".product-item");
+const resultsCount = document.querySelector(".shop-results__count");
+
+if (shopCatalog && categorySelect && productItems.length > 0) {
+  const categoryAliases = {
+    soil: "soil-accessories",
+    pots: "pots-planters",
+    plants: "houseplants",
+  };
+
+  const applyCategoryFilter = (category, { highlight = false } = {}) => {
+    let visibleCount = 0;
+
+    for (const item of productItems) {
+      const matches = category === "all" || item.dataset.category === category;
+      item.hidden = !matches;
+      item.classList.toggle(
+        "is-highlighted",
+        highlight && matches && category !== "all",
+      );
+      if (matches) {
+        visibleCount += 1;
+      }
+    }
+
+    if (resultsCount) {
+      resultsCount.textContent =
+        visibleCount === 0
+          ? `Showing 0 of ${productItems.length} products`
+          : `Showing 1–${visibleCount} of ${productItems.length} products`;
+    }
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  const requestedRaw = params.get("category");
+
+  if (requestedRaw) {
+    const normalized =
+      categoryAliases[requestedRaw.toLowerCase()] ?? requestedRaw;
+    const validOption = Array.from(categorySelect.options).some(
+      (opt) => opt.value === normalized,
+    );
+
+    if (validOption) {
+      categorySelect.value = normalized;
+      applyCategoryFilter(normalized, { highlight: true });
+
+      const firstMatch = Array.from(productItems).find((item) => !item.hidden);
+      if (firstMatch) {
+        firstMatch.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+  }
+
+  categorySelect.addEventListener("change", () => {
+    applyCategoryFilter(categorySelect.value);
+  });
+}

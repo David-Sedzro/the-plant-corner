@@ -20,106 +20,129 @@
     <!-- @include:header -->
 
     <main id="main-content">
-      <section class="care-page-hero" aria-labelledby="care-page-title">
-        <div class="container care-page-hero__content">
-          <h1 id="care-page-title" class="care-page-hero__title">
-            Plant Care Tips
-          </h1>
+      <section class="shop-page-banner" aria-labelledby="care-page-title">
+        <div class="container">
+          <h1 id="care-page-title">Plant Care Tips</h1>
+          <nav class="shop-breadcrumb" aria-label="Breadcrumb">
+            <a href="index.html">Home</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Plant Care Tips</span>
+          </nav>
         </div>
       </section>
 
       <section
-        id="care-basics"
+        id="plant-shelf"
+        class="section care-shelf-section"
+        aria-labelledby="plant-shelf-title"
+        aria-live="polite"
+        hidden
+      >
+        <div class="container">
+          <div class="care-shelf">
+            <div class="care-shelf__header">
+              <p class="care-page-hero__eyebrow">
+                Saved locally on this device
+              </p>
+              <h2 id="plant-shelf-title" class="care-shelf__title">
+                My Plant Shelf
+              </h2>
+            </div>
+            <ul id="plant-shelf-list" class="care-shelf__list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="common-problems"
         class="section"
-        aria-labelledby="care-basics-title"
+        aria-labelledby="common-problems-title"
       >
         <div class="container">
           <div class="section-heading">
-            <h2 id="care-basics-title" class="section-heading__title">
-              Care for different kinds of plants
+            <p class="care-page-hero__eyebrow">Plant care &amp; triage</p>
+            <h2 id="common-problems-title" class="section-heading__title">
+              Plant problems &amp; care guides
             </h2>
             <p class="section-heading__subtitle">
-              Use these tips as a starting point, and adjust to your plant,
-              soil, and the season.
+              Search by plant, symptom, or Harmattan/rainy season, or filter by
+              category below.
+            </p>
+          </div>
+          <div class="care-controls">
+            <label class="care-controls__search">
+              <span class="sr-only">Search care guides and plant problems</span>
+              <input
+                id="care-guide-search"
+                type="search"
+                placeholder="Search care guides (e.g. snake plant, drainage, sun)"
+                aria-label="Search care guides and plant problems"
+              />
+            </label>
+            <div
+              id="care-guide-filters"
+              class="care-controls__pills"
+              role="group"
+              aria-label="Filter care guides and problems by category"
+            ></div>
+          </div>
+
+          <div
+            id="common-problems-grid"
+            class="care-problems__grid"
+            aria-live="polite"
+          ></div>
+
+          <div
+            id="care-guide-detail"
+            class="care-checker__result"
+            aria-live="polite"
+            hidden
+          ></div>
+        </div>
+      </section>
+
+      <section
+        id="care-checker"
+        class="section care-checker-section"
+        aria-labelledby="care-checker-title"
+      >
+        <div class="container">
+          <div class="care-checker__heading">
+            <p class="care-page-hero__eyebrow">Ask Ama</p>
+            <h2 id="care-checker-title" class="section-heading__title">
+              What are you noticing?
+            </h2>
+            <p class="section-heading__subtitle">
+              Select one or more symptoms for Ama’s quick fix, a matching shop
+              item, and a ready-to-send WhatsApp message.
             </p>
           </div>
 
-          <div class="care-guide" aria-label="Plant care tips">
-            <details id="houseplants" class="care-guide__item">
-              <summary class="care-guide__summary">
-                <span class="care-guide__question">Houseplants</span>
-              </summary>
-              <div class="care-guide__body">
-                <p>
-                  Most houseplants prefer bright, indirect light. Keep them out
-                  of harsh afternoon sun, which can scorch leaves.
-                </p>
-                <p>
-                  As a rough guide, check the soil every 5–7 days and water when
-                  the top inch (about 2–3 cm) feels dry. Water thoroughly, let
-                  excess drain, and empty the saucer so the roots do not sit in
-                  water. Adjust the timing to the plant and weather.
-                </p>
-              </div>
-            </details>
+          <form id="care-symptom-form" class="care-checker">
+            <fieldset class="care-checker__fieldset">
+              <legend>Pick one or more symptoms</legend>
+              <div
+                id="care-symptom-options"
+                class="care-checker__symptoms"
+              ></div>
+            </fieldset>
+            <button class="btn btn--primary" type="submit">
+              Get Ama’s advice <span aria-hidden="true">&rarr;</span>
+            </button>
+          </form>
 
-            <details id="succulents-cacti" class="care-guide__item">
-              <summary class="care-guide__summary">
-                <span class="care-guide__question">Succulents &amp; cacti</span>
-              </summary>
-              <div class="care-guide__body">
-                <p>
-                  These plants prefer bright light and can often handle direct
-                  sun. Introduce stronger sunlight gradually to reduce the
-                  chance of leaf scorch.
-                </p>
-                <p>
-                  They store water in their leaves and stems, so let the soil
-                  dry completely before watering again. Every 2–3 weeks can be a
-                  starting point in warm, bright conditions, but check the soil
-                  rather than relying on a fixed schedule. Use a fast-draining
-                  mix and a pot with drainage holes.
-                </p>
-              </div>
-            </details>
-
-            <details id="tropical-plants" class="care-guide__item">
-              <summary class="care-guide__summary">
-                <span class="care-guide__question">Tropical plants</span>
-              </summary>
-              <div class="care-guide__body">
-                <p>
-                  Keep tropical plants in a warm spot with bright, indirect
-                  light. Avoid cold drafts and direct airflow from
-                  air-conditioning vents.
-                </p>
-                <p>
-                  Many enjoy higher humidity. Group plants together or place a
-                  tray of water nearby; occasional gentle misting can help, but
-                  avoid leaving leaves constantly wet.
-                </p>
-              </div>
-            </details>
-
-            <details id="outdoor-plants" class="care-guide__item">
-              <summary class="care-guide__summary">
-                <span class="care-guide__question">Outdoor plants</span>
-              </summary>
-              <div class="care-guide__body">
-                <p>
-                  During the dry season, check outdoor pots and beds regularly.
-                  Water early in the morning or later in the evening to reduce
-                  water loss from heat. Water the soil deeply, while making sure
-                  containers can drain freely.
-                </p>
-                <p>
-                  During the growing season, a general-purpose fertilizer every
-                  4–6 weeks may help. Follow the product label and avoid
-                  fertilizing dry or stressed plants.
-                </p>
-              </div>
-            </details>
-          </div>
+          <p class="care-checker__disclaimer">
+            These tips are practical guidance for home growers, not a substitute
+            for inspecting roots or pests up close at Okaishie Lane.
+          </p>
+          <div
+            id="care-checker-result"
+            class="care-checker__result"
+            aria-live="polite"
+            aria-atomic="true"
+            hidden
+          ></div>
         </div>
       </section>
     </main>
