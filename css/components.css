@@ -1354,6 +1354,17 @@ html.js .site-header__theme-toggle {
   font-size: var(--font-size-small);
 }
 
+.site-footer__newsletter {
+  margin-bottom: var(--space-lg);
+  padding-bottom: var(--space-lg);
+  border-bottom: 1px solid var(--color-border-inverse);
+}
+
+.site-footer__newsletter-copy {
+  margin-bottom: var(--space-sm);
+  color: var(--color-text-inverse-muted);
+}
+
 .site-footer__inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1594,11 +1605,6 @@ html.js .site-header__theme-toggle {
   background-color: var(--color-primary-dark);
 }
 
-.site-footer__newsletter-copy {
-  margin-bottom: var(--space-sm);
-  color: var(--color-text-inverse-muted);
-}
-
 .newsletter-form--footer .newsletter-form__button {
   background-color: var(--color-secondary);
   color: var(--color-primary-dark);
@@ -1628,11 +1634,5 @@ html.js .site-header__theme-toggle {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
     gap: var(--space-2xl);
-  }
-}
-
-@media (min-width: 68em) {
-  .site-footer__inner {
-    grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr));
   }
 }
