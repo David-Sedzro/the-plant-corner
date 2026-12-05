@@ -1,55 +1,37 @@
-import { CARE_GUIDE_DATA } from "../data/care-guide.js";
+import plantCareData from "../data/plant-care.json";
+import defaultPlantIllustration from "../../images/plant-care-illustration.svg";
 
-const SHELF_STORAGE_KEY = "amas_plant_shelf";
-const MS_PER_DAY = 1000 * 60 * 60 * 24;
+// The JSON stores image paths (e.g. "symptoms/roots-out-bottom.jpg"), so load
+// the image folders with Vite and look each path up when building a card.
+const images = import.meta.glob(
+  "/images/{symptoms,products,hero}/*.{jpg,webp}",
+  { eager: true, import: "default" },
+);
+const getImageUrl = (path) => (path ? images[`/images/${path}`] : undefined);
 
 let activeGuideCategory = "all";
 let guideSearchQuery = "";
-
-// --- Storage helpers ---
-function readStorage(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch (error) {
-    console.error(`Unable to read ${key} from localStorage.`, error);
-    return fallback;
-  }
-}
-
-function writeStorage(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch (error) {
-    console.error(`Unable to save ${key} to localStorage.`, error);
-  }
-}
-
-function getShelf() {
-  const saved = readStorage(SHELF_STORAGE_KEY, []);
-  return Array.isArray(saved) ? saved : [];
-}
-
-function saveShelf(items) {
-  writeStorage(SHELF_STORAGE_KEY, items);
-}
 
 // --- 1. Unified Plant Problems & Care Guides Grid + Filter/Search ---
 const catalogGrid = document.querySelector("#common-problems-grid");
 const guideDetailRoot = document.querySelector("#care-guide-detail");
 const guideFiltersRoot = document.querySelector("#care-guide-filters");
 const guideSearchInput = document.querySelector("#care-guide-search");
+const paginationRoot = document.querySelector("#care-pagination");
+const previousPageButton = document.querySelector("#care-pagination-previous");
+const nextPageButton = document.querySelector("#care-pagination-next");
+const pageStatus = document.querySelector("#care-pagination-status");
 
-let activeGuideDetailId = null;
-
-const form = document.querySelector("#care-symptom-form");
-const symptomOptions = document.querySelector("#care-symptom-options");
-const resultRoot = document.querySelector("#care-checker-result");
+const PAGE_SIZE = 3;
+let currentPage = 1;
+let currentPageCount = 0;
 
 function showCatalogList() {
-  activeGuideDetailId = null;
   if (catalogGrid) {
     catalogGrid.hidden = false;
+  }
+  if (paginationRoot) {
+    paginationRoot.hidden = currentPageCount <= 1;
   }
   if (guideDetailRoot) {
     guideDetailRoot.hidden = true;
@@ -63,6 +45,9 @@ function showInPlaceDetail(article) {
   }
   if (catalogGrid) {
     catalogGrid.hidden = true;
+  }
+  if (paginationRoot) {
+    paginationRoot.hidden = true;
   }
   guideDetailRoot.replaceChildren(article);
   guideDetailRoot.hidden = false;
@@ -80,48 +65,15 @@ function createBackButton() {
   return backBtn;
 }
 
-function renderProblemDetail(symptom) {
-  activeGuideDetailId = null;
-
-  const article = createAdviceCard(symptom);
-
-  const contact = document.createElement("div");
-  contact.className = "care-checker__contact";
-
-  const contactMessage = document.createElement("p");
-  contactMessage.textContent = `Still unsure? Send this symptom to ${CARE_GUIDE_DATA.shopInfo.name} at ${CARE_GUIDE_DATA.shopInfo.address}.`;
-  contact.appendChild(contactMessage);
-
-  const whatsappLink = createWhatsAppLink([symptom]);
-  if (whatsappLink) {
-    contact.appendChild(whatsappLink);
-  }
+function renderProblemDetail(problem) {
+  const article = createAdviceCard(problem);
 
   const actions = document.createElement("div");
-  actions.className = "care-shelf__actions";
+  actions.className = "care-detail__actions";
   actions.appendChild(createBackButton());
 
-  article.append(contact, actions);
+  article.appendChild(actions);
   showInPlaceDetail(article);
-}
-
-function toggleShelfItem(guideId) {
-  const shelf = getShelf();
-  const exists = shelf.some((item) => item.id === guideId);
-  const updated = exists
-    ? shelf.filter((item) => item.id !== guideId)
-    : [...shelf, { id: guideId, lastWateredDate: Date.now() }];
-
-  saveShelf(updated);
-  renderShelf();
-  if (activeGuideDetailId === guideId) {
-    const guide = CARE_GUIDE_DATA.plantGuides.find(
-      (item) => item.id === guideId,
-    );
-    if (guide) {
-      renderGuideDetail(guide);
-    }
-  }
 }
 
 function createCardMedia(image, alt) {
@@ -129,38 +81,35 @@ function createCardMedia(image, alt) {
   media.className = "care-problem-card__media";
 
   const img = document.createElement("img");
-  img.src = image;
-  img.alt = alt;
+  img.src = image ?? defaultPlantIllustration;
+  img.alt = image ? alt : "";
   img.loading = "lazy";
   img.decoding = "async";
   media.appendChild(img);
   return media;
 }
 
-function createProblemCard(symptom) {
+function createProblemCard(problem) {
   const card = document.createElement("article");
   card.className = "care-problem-card";
-
-  if (symptom.image) {
-    card.appendChild(
-      createCardMedia(symptom.image, symptom.imageAlt ?? symptom.label),
-    );
-  }
+  card.appendChild(
+    createCardMedia(getImageUrl(problem.image), problem.imageAlt),
+  );
 
   const body = document.createElement("div");
   body.className = "care-problem-card__body";
 
   const badge = document.createElement("p");
   badge.className = "care-problem-card__category";
-  badge.textContent = symptom.category;
+  badge.textContent = problem.category;
 
   const title = document.createElement("h3");
   title.className = "care-problem-card__title";
-  title.textContent = symptom.label;
+  title.textContent = problem.title;
 
   const summary = document.createElement("p");
   summary.className = "care-problem-card__summary";
-  summary.textContent = symptom.shortSummary;
+  summary.textContent = problem.shortSummary;
 
   const action = document.createElement("button");
   action.type = "button";
@@ -168,7 +117,7 @@ function createProblemCard(symptom) {
   action.textContent = "Read more →";
 
   const handleSelect = () => {
-    renderProblemDetail(symptom);
+    renderProblemDetail(problem);
   };
 
   action.addEventListener("click", (event) => {
@@ -186,10 +135,6 @@ function renderGuideDetail(guide) {
   if (!guideDetailRoot) {
     return;
   }
-
-  activeGuideDetailId = guide.id;
-  const savedIds = new Set(getShelf().map((item) => item.id));
-  const isSaved = savedIds.has(guide.id);
 
   const article = document.createElement("article");
   article.className = "care-checker__card";
@@ -231,20 +176,9 @@ function renderGuideDetail(guide) {
   }
 
   const actions = document.createElement("div");
-  actions.className = "care-shelf__actions";
+  actions.className = "care-detail__actions";
 
-  const shelfBtn = document.createElement("button");
-  shelfBtn.type = "button";
-  shelfBtn.className = `btn btn--primary care-guide__shelf-btn${
-    isSaved ? " is-saved" : ""
-  }`;
-  shelfBtn.setAttribute("aria-pressed", String(isSaved));
-  shelfBtn.textContent = isSaved ? "Saved to My Shelf" : "Save to My Shelf";
-  shelfBtn.addEventListener("click", () => {
-    toggleShelfItem(guide.id);
-  });
-
-  actions.append(shelfBtn, createBackButton());
+  actions.appendChild(createBackButton());
   article.append(
     category,
     title,
@@ -262,12 +196,7 @@ function createGuideCard(guide) {
   const card = document.createElement("article");
   card.id = guide.id;
   card.className = "care-problem-card";
-
-  if (guide.image) {
-    card.appendChild(
-      createCardMedia(guide.image, guide.imageAlt ?? guide.name),
-    );
-  }
+  card.appendChild(createCardMedia(getImageUrl(guide.image), guide.imageAlt));
 
   const body = document.createElement("div");
   body.className = "care-problem-card__body";
@@ -307,11 +236,9 @@ function createGuideCard(guide) {
 function getFilteredItems() {
   const query = guideSearchQuery.trim().toLowerCase();
 
-  const matchingProblems = CARE_GUIDE_DATA.symptoms.filter((symptom) => {
+  const matchingProblems = plantCareData.plantProblems.filter((problem) => {
     const matchesCategory =
-      activeGuideCategory === "all" ||
-      activeGuideCategory === "problems" ||
-      (symptom.plantTypes && symptom.plantTypes.includes(activeGuideCategory));
+      activeGuideCategory === "all" || activeGuideCategory === "problems";
 
     if (!matchesCategory) {
       return false;
@@ -322,11 +249,11 @@ function getFilteredItems() {
     }
 
     const searchable = [
-      symptom.label,
-      symptom.shortSummary,
-      symptom.category,
-      symptom.diagnosis,
-      ...(symptom.keywords ?? []),
+      problem.title,
+      problem.shortSummary,
+      problem.category,
+      problem.quickCheck,
+      ...problem.tags,
     ]
       .join(" ")
       .toLowerCase();
@@ -334,13 +261,13 @@ function getFilteredItems() {
     return searchable.includes(query);
   });
 
-  const matchingGuides = CARE_GUIDE_DATA.plantGuides.filter((guide) => {
+  const matchingGuides = plantCareData.plantTypeGuides.filter((guide) => {
     if (activeGuideCategory === "problems") {
       return false;
     }
 
     const matchesCategory =
-      activeGuideCategory === "all" || guide.category === activeGuideCategory;
+      activeGuideCategory === "all" || activeGuideCategory === "guides";
     if (!matchesCategory) {
       return false;
     }
@@ -373,28 +300,57 @@ function renderCatalogGrid() {
   }
 
   const { matchingProblems, matchingGuides } = getFilteredItems();
+  const items = [
+    ...matchingProblems.map((data) => ({ type: "problem", data })),
+    ...matchingGuides.map((data) => ({ type: "guide", data })),
+  ];
+  currentPageCount = Math.ceil(items.length / PAGE_SIZE);
+  currentPage = Math.min(currentPage, Math.max(currentPageCount, 1));
   catalogGrid.replaceChildren();
 
-  if (matchingProblems.length === 0 && matchingGuides.length === 0) {
+  if (items.length === 0) {
     const empty = document.createElement("p");
     empty.className = "care-checker__error";
     empty.textContent =
-      "No plant problems or care guides match your search. Try clearing the search box or choosing All.";
+      "No symptoms or care guides match your search. Clear the search or choose All.";
     catalogGrid.appendChild(empty);
+    updatePagination();
     return;
   }
 
   const fragment = document.createDocumentFragment();
 
-  for (const symptom of matchingProblems) {
-    fragment.appendChild(createProblemCard(symptom));
-  }
-
-  for (const guide of matchingGuides) {
-    fragment.appendChild(createGuideCard(guide));
+  const pageItems = items.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
+  for (const item of pageItems) {
+    fragment.appendChild(
+      item.type === "problem"
+        ? createProblemCard(item.data)
+        : createGuideCard(item.data),
+    );
   }
 
   catalogGrid.appendChild(fragment);
+  updatePagination();
+}
+
+function updatePagination() {
+  if (!paginationRoot || !pageStatus) {
+    return;
+  }
+
+  paginationRoot.hidden = currentPageCount <= 1;
+  pageStatus.textContent = currentPageCount
+    ? `Page ${currentPage} of ${currentPageCount}`
+    : "";
+  if (previousPageButton) {
+    previousPageButton.disabled = currentPage <= 1;
+  }
+  if (nextPageButton) {
+    nextPageButton.disabled = currentPage >= currentPageCount;
+  }
 }
 
 function renderGuideFilters() {
@@ -403,7 +359,7 @@ function renderGuideFilters() {
   }
 
   guideFiltersRoot.replaceChildren();
-  for (const cat of CARE_GUIDE_DATA.guideCategories) {
+  for (const cat of plantCareData.guideCategories) {
     const btn = document.createElement("button");
     btn.type = "button";
     const isActive = cat.id === activeGuideCategory;
@@ -412,6 +368,7 @@ function renderGuideFilters() {
     btn.textContent = cat.label;
     btn.addEventListener("click", () => {
       activeGuideCategory = cat.id;
+      currentPage = 1;
       showCatalogList();
       renderGuideFilters();
       renderCatalogGrid();
@@ -423,344 +380,83 @@ function renderGuideFilters() {
 if (guideSearchInput) {
   guideSearchInput.addEventListener("input", () => {
     guideSearchQuery = guideSearchInput.value;
+    currentPage = 1;
     showCatalogList();
     renderCatalogGrid();
   });
 }
 
-// --- 2. "Ask Ama" Interactive Symptom Troubleshooter ---
-function populateSymptoms() {
-  if (!symptomOptions) {
-    return;
-  }
-
-  for (const [index, symptom] of CARE_GUIDE_DATA.symptoms.entries()) {
-    const optionId = `care-symptom-${symptom.id}`;
-    const label = document.createElement("label");
-    label.className = "care-checker__symptom";
-    label.htmlFor = optionId;
-
-    const input = document.createElement("input");
-    input.className = "care-checker__radio";
-    input.type = "checkbox";
-    input.name = "symptom";
-    input.id = optionId;
-    input.value = symptom.id;
-
-    const number = document.createElement("span");
-    number.className = "care-checker__symptom-number";
-    number.textContent = String(index + 1).padStart(2, "0");
-
-    const text = document.createElement("span");
-    text.className = "care-checker__symptom-text";
-
-    const title = document.createElement("span");
-    title.className = "care-checker__symptom-title";
-    title.textContent = symptom.label;
-
-    const category = document.createElement("span");
-    category.className = "care-checker__symptom-category";
-    category.textContent = symptom.category;
-
-    const indicator = document.createElement("span");
-    indicator.className = "care-checker__symptom-indicator";
-    indicator.setAttribute("aria-hidden", "true");
-
-    text.append(title, category);
-    label.append(input, number, text, indicator);
-    symptomOptions.appendChild(label);
-  }
-
-  symptomOptions.addEventListener("change", (event) => {
-    if (!(event.target instanceof HTMLInputElement)) {
-      return;
-    }
-    for (const input of symptomOptions.querySelectorAll(
-      'input[name="symptom"]',
-    )) {
-      input.closest("label")?.classList.toggle("is-selected", input.checked);
-    }
-    if (resultRoot) {
-      resultRoot.hidden = true;
+if (previousPageButton) {
+  previousPageButton.addEventListener("click", () => {
+    if (currentPage > 1) {
+      currentPage -= 1;
+      renderCatalogGrid();
     }
   });
 }
 
-function createWhatsAppLink(symptoms) {
-  const phoneNumber = CARE_GUIDE_DATA.shopInfo.whatsappNumber.replace(
-    /\D/g,
-    "",
-  );
-
-  if (!/^233\d{9}$/.test(phoneNumber) || phoneNumber === "233000000000") {
-    return null;
-  }
-
-  const symptomList = symptoms.map((s) => s.label).join(", ");
-  const itemList = [
-    ...new Set(symptoms.map((s) => s.recommendedProduct.name)),
-  ].join(", ");
-
-  const message = `Hi Ama! I used your Care Guide for: ${symptomList}. Do you have ${itemList} available at Okaishie Lane?`;
-
-  const link = document.createElement("a");
-  link.className = "btn btn--primary";
-  link.href = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.textContent = "Ask Ama on WhatsApp";
-  return link;
+if (nextPageButton) {
+  nextPageButton.addEventListener("click", () => {
+    if (currentPage < currentPageCount) {
+      currentPage += 1;
+      renderCatalogGrid();
+    }
+  });
 }
 
-function createFollowUpBlock(followUp) {
-  const box = document.createElement("div");
-  box.className = "care-followup";
-
-  const question = document.createElement("p");
-  question.className = "care-followup__question";
-  question.textContent = `Quick check: ${followUp.question}`;
-
-  const btnGroup = document.createElement("div");
-  btnGroup.className = "care-followup__options";
-
-  const answerBox = document.createElement("p");
-  answerBox.className = "care-followup__answer";
-  answerBox.hidden = true;
-
-  for (const option of followUp.options) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "care-followup__btn";
-    btn.setAttribute("aria-pressed", "false");
-    btn.textContent = option.label;
-    btn.addEventListener("click", () => {
-      for (const sibling of btnGroup.querySelectorAll("button")) {
-        const active = sibling === btn;
-        sibling.setAttribute("aria-pressed", String(active));
-        sibling.classList.toggle("is-active", active);
-      }
-      answerBox.textContent = option.answer;
-      answerBox.hidden = false;
-    });
-    btnGroup.appendChild(btn);
-  }
-
-  box.append(question, btnGroup, answerBox);
-  return box;
-}
-
-function createRecommendation(symptom) {
-  const section = document.createElement("section");
-  section.className = "care-checker__recommendation";
-
-  const heading = document.createElement("h4");
-  heading.textContent = "Recommended from Ama's shop";
-
-  const name = document.createElement("p");
-  name.className = "care-checker__product-name";
-  name.textContent = symptom.recommendedProduct.name;
-
-  const reason = document.createElement("p");
-  reason.textContent = symptom.recommendedProduct.reason;
-
-  const shopLink = document.createElement("a");
-  shopLink.className = "btn btn--outline";
-  shopLink.href = `shop.html?category=${encodeURIComponent(
-    symptom.recommendedProduct.shopCategory,
-  )}`;
-  shopLink.textContent = "View matching item in Shop";
-
-  section.append(heading, name, reason, shopLink);
-  return section;
-}
-
-function createAdviceCard(symptom) {
+function createAdviceCard(problem) {
   const article = document.createElement("article");
   article.className = "care-checker__card";
 
   const category = document.createElement("p");
   category.className = "care-checker__category";
-  category.textContent = symptom.category;
+  category.textContent = problem.category;
 
-  const diagnosis = document.createElement("h3");
-  diagnosis.textContent = symptom.diagnosis;
+  const title = document.createElement("h3");
+  title.textContent = problem.title;
 
-  const adviceHeading = document.createElement("h4");
-  adviceHeading.textContent = "Ama's advice";
+  const quickCheck = document.createElement("p");
+  quickCheck.textContent = `Quick check: ${problem.quickCheck}`;
 
-  const advice = document.createElement("p");
-  advice.textContent = symptom.amasAdvice;
+  article.append(category, title, quickCheck);
 
-  article.append(category, diagnosis, adviceHeading, advice);
+  if (problem.amasTips) {
+    const adviceHeading = document.createElement("h4");
+    adviceHeading.textContent = "Ama's advice";
 
-  if (symptom.followUp) {
-    article.appendChild(createFollowUpBlock(symptom.followUp));
+    const advice = document.createElement("ul");
+    for (const tip of problem.amasTips) {
+      const item = document.createElement("li");
+      item.textContent = tip;
+      advice.appendChild(item);
+    }
+    article.append(adviceHeading, advice);
   }
 
   const stepsHeading = document.createElement("h4");
-  stepsHeading.textContent = "Quick fix steps";
+  stepsHeading.textContent = "Possible causes and quick fix steps";
+  article.appendChild(stepsHeading);
 
-  const steps = document.createElement("ol");
-  for (const actionStep of symptom.actionSteps) {
-    const item = document.createElement("li");
-    item.textContent = actionStep;
-    steps.appendChild(item);
+  for (const cause of problem.possibleCauses) {
+    const causeTitle = document.createElement("h5");
+    causeTitle.textContent = cause.cause;
+
+    const howToIdentify = document.createElement("p");
+    howToIdentify.textContent = cause.howToIdentify;
+
+    const steps = document.createElement("ol");
+    for (const solution of cause.solutions) {
+      const item = document.createElement("li");
+      item.textContent = solution;
+      steps.appendChild(item);
+    }
+
+    article.append(causeTitle, howToIdentify, steps);
   }
 
-  article.append(stepsHeading, steps, createRecommendation(symptom));
   return article;
-}
-
-function renderAdviceResults(selectedSymptoms) {
-  if (!resultRoot) {
-    return;
-  }
-
-  const wrapper = document.createElement("div");
-  wrapper.className = "care-checker__results-list";
-
-  for (const symptom of selectedSymptoms) {
-    wrapper.appendChild(createAdviceCard(symptom));
-  }
-
-  const contact = document.createElement("div");
-  contact.className = "care-checker__contact";
-
-  const contactMessage = document.createElement("p");
-  contactMessage.textContent = `Still unsure? Send these exact symptoms to ${CARE_GUIDE_DATA.shopInfo.name} at ${CARE_GUIDE_DATA.shopInfo.address}.`;
-  contact.appendChild(contactMessage);
-
-  const whatsappLink = createWhatsAppLink(selectedSymptoms);
-  if (whatsappLink) {
-    contact.appendChild(whatsappLink);
-  }
-
-  wrapper.appendChild(contact);
-  resultRoot.replaceChildren(wrapper);
-  resultRoot.hidden = false;
-}
-
-if (form && symptomOptions && resultRoot) {
-  populateSymptoms();
-
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-
-    const formData = new FormData(form);
-    const selectedIds = formData.getAll("symptom");
-    const selectedSymptoms = CARE_GUIDE_DATA.symptoms.filter((item) =>
-      selectedIds.includes(item.id),
-    );
-
-    if (selectedSymptoms.length === 0) {
-      const prompt = document.createElement("p");
-      prompt.className = "care-checker__error";
-      prompt.textContent =
-        "Please select at least one symptom above to get Ama's advice.";
-      resultRoot.replaceChildren(prompt);
-      resultRoot.hidden = false;
-      return;
-    }
-
-    renderAdviceResults(selectedSymptoms);
-  });
-}
-
-// --- 3. "My Plant Shelf" (Client-Side Care Tracker) ---
-const shelfSection = document.querySelector("#plant-shelf");
-const shelfList = document.querySelector("#plant-shelf-list");
-
-function getDaysElapsed(timestamp) {
-  return Math.max(0, Math.floor((Date.now() - timestamp) / MS_PER_DAY));
-}
-
-function getWateringStatus(guide, daysElapsed) {
-  if (daysElapsed === 0) {
-    return `Watered today — next soil check in ~${guide.wateringIntervalDays} days.`;
-  }
-  if (daysElapsed >= guide.wateringIntervalDays) {
-    return `Last watered ${daysElapsed} day${daysElapsed === 1 ? "" : "s"} ago — check the soil today.`;
-  }
-  return `Last watered ${daysElapsed} day${daysElapsed === 1 ? "" : "s"} ago.`;
-}
-
-function renderShelf() {
-  if (!shelfSection || !shelfList) {
-    return;
-  }
-
-  const shelf = getShelf();
-
-  if (shelf.length === 0) {
-    shelfSection.hidden = true;
-    shelfList.replaceChildren();
-    return;
-  }
-
-  shelfSection.hidden = false;
-  shelfList.replaceChildren();
-
-  for (const entry of shelf) {
-    const guide = CARE_GUIDE_DATA.plantGuides.find(
-      (item) => item.id === entry.id,
-    );
-    if (!guide) {
-      continue;
-    }
-
-    const li = document.createElement("li");
-    li.className = "care-shelf__item";
-
-    const info = document.createElement("div");
-    info.className = "care-shelf__info";
-
-    const title = document.createElement("strong");
-    title.textContent = guide.name;
-
-    const status = document.createElement("p");
-    status.className = "care-shelf__status";
-    status.textContent = getWateringStatus(
-      guide,
-      getDaysElapsed(entry.lastWateredDate),
-    );
-
-    info.append(title, status);
-
-    const actions = document.createElement("div");
-    actions.className = "care-shelf__actions";
-
-    const waterBtn = document.createElement("button");
-    waterBtn.type = "button";
-    waterBtn.className = "btn btn--primary care-shelf__btn";
-    waterBtn.textContent = "Mark as Watered Today";
-    waterBtn.addEventListener("click", () => {
-      const updated = getShelf().map((item) =>
-        item.id === entry.id ? { ...item, lastWateredDate: Date.now() } : item,
-      );
-      saveShelf(updated);
-      renderShelf();
-    });
-
-    const removeBtn = document.createElement("button");
-    removeBtn.type = "button";
-    removeBtn.className = "btn btn--outline care-shelf__btn";
-    removeBtn.textContent = "Remove";
-    removeBtn.addEventListener("click", () => {
-      const updated = getShelf().filter((item) => item.id !== entry.id);
-      saveShelf(updated);
-      renderShelf();
-      if (activeGuideDetailId === entry.id) {
-        renderGuideDetail(guide);
-      }
-    });
-
-    actions.append(waterBtn, removeBtn);
-    li.append(info, actions);
-    shelfList.appendChild(li);
-  }
 }
 
 // Initial render
 renderGuideFilters();
 renderCatalogGrid();
-renderShelf();
