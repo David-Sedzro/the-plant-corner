@@ -32,23 +32,79 @@
       </section>
 
       <section
-        id="plant-shelf"
-        class="section care-shelf-section"
-        aria-labelledby="plant-shelf-title"
-        aria-live="polite"
-        hidden
+        id="plant-doctor"
+        class="section care-checker-section"
+        aria-labelledby="plant-doctor-title"
       >
         <div class="container">
-          <div class="care-shelf">
-            <div class="care-shelf__header">
-              <p class="care-page-hero__eyebrow">
-                Saved locally on this device
-              </p>
-              <h2 id="plant-shelf-title" class="care-shelf__title">
-                My Plant Shelf
-              </h2>
+          <div class="care-checker__heading">
+            <h2 id="plant-doctor-title" class="section-heading__title">
+              What’s wrong with your plant?
+            </h2>
+            <p class="section-heading__subtitle">
+              Tell us what you’re seeing and get practical next steps.
+            </p>
+          </div>
+
+          <div class="plant-doctor">
+            <div id="plant-doctor-panel" class="plant-doctor__panel">
+              <div class="plant-doctor__progress">
+                <p id="plant-doctor-step" class="plant-doctor__step"></p>
+                <ol
+                  id="plant-doctor-progress"
+                  class="plant-doctor__progress-steps"
+                  aria-label="Plant Doctor steps"
+                >
+                  <li data-step="1">
+                    <span class="plant-doctor__step-number">1</span>
+                    <span>Plant</span>
+                  </li>
+                  <li data-step="2">
+                    <span class="plant-doctor__step-number">2</span>
+                    <span>Symptoms</span>
+                  </li>
+                  <li data-step="3">
+                    <span class="plant-doctor__step-number">3</span>
+                    <span>Soil</span>
+                  </li>
+                  <li data-step="4">
+                    <span class="plant-doctor__step-number">4</span>
+                    <span>Diagnosis</span>
+                  </li>
+                </ol>
+              </div>
+              <div
+                id="plant-doctor-stage-content"
+                class="plant-doctor__stage-content"
+                aria-live="polite"
+                aria-atomic="false"
+              ></div>
+              <div class="plant-doctor__controls">
+                <button
+                  id="plant-doctor-back"
+                  class="btn btn--outline"
+                  type="button"
+                  hidden
+                >
+                  Back
+                </button>
+                <button
+                  id="plant-doctor-continue"
+                  class="btn btn--primary"
+                  type="button"
+                >
+                  Continue
+                </button>
+                <button
+                  id="plant-doctor-reset"
+                  class="btn btn--outline"
+                  type="button"
+                  hidden
+                >
+                  Start over
+                </button>
+              </div>
             </div>
-            <ul id="plant-shelf-list" class="care-shelf__list"></ul>
           </div>
         </div>
       </section>
@@ -60,13 +116,12 @@
       >
         <div class="container">
           <div class="section-heading">
-            <p class="care-page-hero__eyebrow">Plant care &amp; triage</p>
             <h2 id="common-problems-title" class="section-heading__title">
-              Plant problems &amp; care guides
+              Common Plant problems &amp; care guides
             </h2>
             <p class="section-heading__subtitle">
-              Search by plant, symptom, or Harmattan/rainy season, or filter by
-              category below.
+              Spot a familiar symptom? search our care guides and plant problems
+              to find practical next steps.
             </p>
           </div>
           <div class="care-controls">
@@ -75,7 +130,7 @@
               <input
                 id="care-guide-search"
                 type="search"
-                placeholder="Search care guides (e.g. snake plant, drainage, sun)"
+                placeholder="Search plants, symptoms, or care"
                 aria-label="Search care guides and plant problems"
               />
             </label>
@@ -83,16 +138,43 @@
               id="care-guide-filters"
               class="care-controls__pills"
               role="group"
-              aria-label="Filter care guides and problems by category"
+              aria-label="Filter care content"
             ></div>
           </div>
-
           <div
             id="common-problems-grid"
             class="care-problems__grid"
             aria-live="polite"
           ></div>
-
+          <nav
+            id="care-pagination"
+            class="care-pagination"
+            aria-label="Care guide pages"
+            hidden
+          >
+            <button
+              id="care-pagination-previous"
+              class="btn btn--outline"
+              type="button"
+            >
+              Previous
+            </button>
+            <p id="care-pagination-status" aria-live="polite"></p>
+            <button
+              id="care-pagination-next"
+              class="btn btn--outline"
+              type="button"
+            >
+              Next
+            </button>
+          </nav>
+          <noscript>
+            <p class="care-checker__disclaimer">
+              Check soil moisture before watering, keep drainage holes clear,
+              and isolate plants with visible pests. Enable JavaScript to use
+              the searchable care guides and Plant Doctor.
+            </p>
+          </noscript>
           <div
             id="care-guide-detail"
             class="care-checker__result"
@@ -101,52 +183,10 @@
           ></div>
         </div>
       </section>
-
-      <section
-        id="care-checker"
-        class="section care-checker-section"
-        aria-labelledby="care-checker-title"
-      >
-        <div class="container">
-          <div class="care-checker__heading">
-            <p class="care-page-hero__eyebrow">Ask Ama</p>
-            <h2 id="care-checker-title" class="section-heading__title">
-              What are you noticing?
-            </h2>
-            <p class="section-heading__subtitle">
-              Select one or more symptoms for Ama’s quick fix, a matching shop
-              item, and a ready-to-send WhatsApp message.
-            </p>
-          </div>
-
-          <form id="care-symptom-form" class="care-checker">
-            <fieldset class="care-checker__fieldset">
-              <legend>Pick one or more symptoms</legend>
-              <div
-                id="care-symptom-options"
-                class="care-checker__symptoms"
-              ></div>
-            </fieldset>
-            <button class="btn btn--primary" type="submit">
-              Get Ama’s advice <span aria-hidden="true">&rarr;</span>
-            </button>
-          </form>
-
-          <p class="care-checker__disclaimer">
-            These tips are practical guidance for home growers, not a substitute
-            for inspecting roots or pests up close at Okaishie Lane.
-          </p>
-          <div
-            id="care-checker-result"
-            class="care-checker__result"
-            aria-live="polite"
-            aria-atomic="true"
-            hidden
-          ></div>
-        </div>
-      </section>
     </main>
 
     <!-- @include:footer -->
+    <script type="module" src="js/pages/care-guide.js"></script>
+    <script type="module" src="js/pages/plant-doctor.js"></script>
   </body>
 </html>

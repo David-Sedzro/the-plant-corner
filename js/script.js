@@ -100,3 +100,26 @@ if (shopCatalog && categorySelect && productItems.length > 0) {
     applyCategoryFilter(categorySelect.value);
   });
 }
+
+// === Product details: back link returns to the Plant Doctor result ===
+const productDetailBackLinks = document.querySelectorAll(
+  ".product-detail__back",
+);
+const previousPage = document.referrer ? new URL(document.referrer) : null;
+
+if (
+  previousPage?.origin === window.location.origin &&
+  (previousPage.pathname.endsWith("/care-tips.html") ||
+    previousPage.pathname.endsWith("/shop.html"))
+) {
+  for (const link of productDetailBackLinks) {
+    if (previousPage.pathname.endsWith("/care-tips.html")) {
+      link.textContent = "Back to Plant Doctor";
+    }
+
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      window.history.back();
+    });
+  }
+}
