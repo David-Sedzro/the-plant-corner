@@ -76,7 +76,9 @@
 
           <div class="shop-results">
             <div class="shop-results__toolbar">
-              <p class="shop-results__count">Showing 1–4 of 4 products</p>
+              <p class="shop-results__count" aria-live="polite">
+                Showing 4 of 4 products
+              </p>
               <label class="shop-search">
                 <span>Search:</span>
                 <input
@@ -206,6 +208,39 @@
                   >
                 </div>
               </article>
+            </div>
+            <div class="shop-results__empty" role="status" hidden>
+              <svg
+                viewBox="0 -0.5 25 25"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  fill-rule="evenodd"
+                  clip-rule="evenodd"
+                  d="M5.5 11.493C5.50364 8.39226 7.69698 5.72579 10.7388 5.12416C13.7807 4.52253 16.8239 6.15327 18.0077 9.0192C19.1915 11.8851 18.186 15.1881 15.6063 16.9085C13.0265 18.6288 9.59077 18.2874 7.4 16.093C6.18148 14.8725 5.49799 13.2177 5.5 11.493Z"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M16.062 16.568L19.5 19.993"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="m10 9 5 5m0-5-5 5"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <p>No products match your search.</p>
             </div>
           </div>
         </div>
