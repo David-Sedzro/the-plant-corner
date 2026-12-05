@@ -104,6 +104,13 @@ function createTextList(items, tagName = "ul") {
   return list;
 }
 
+// A disabled button can't get keyboard focus, so keyboard and screen reader
+// users would skip it without knowing it exists. aria-disabled keeps it
+// focusable, and the click handler explains what to do instead.
+function setButtonAvailable(button, available) {
+  button.setAttribute("aria-disabled", String(!available));
+}
+
 function createStepHeading(text) {
   const heading = document.createElement("h3");
   heading.className = "plant-doctor__question";
@@ -170,13 +177,15 @@ function createSymptomStep() {
     const selectedCount = selectedSymptoms.size;
     selectionStatus.textContent = `${selectedCount} of ${diagnostic.maxSymptoms} chosen.`;
 
-    // Once the limit is reached, lock the boxes that aren't ticked.
+    // Once the limit is reached, mark the unticked boxes as unavailable.
+    // We use aria-disabled instead of disabled so keyboard and screen
+    // reader users can still reach them and hear why they can't tick them.
     for (const checkbox of checkboxes) {
-      checkbox.disabled =
-        selectedCount >= diagnostic.maxSymptoms && !checkbox.checked;
+      const full = selectedCount >= diagnostic.maxSymptoms && !checkbox.checked;
+      checkbox.setAttribute("aria-disabled", String(full));
     }
 
-    continueButton.disabled = selectedCount === 0;
+    setButtonAvailable(continueButton, selectedCount > 0);
   }
 
   for (const problem of problems) {
@@ -190,12 +199,25 @@ function createSymptomStep() {
     checkbox.checked = selectedSymptoms.has(problem.id);
     checkbox.setAttribute("aria-describedby", selectionStatus.id);
     checkbox.addEventListener("change", () => {
+      if (checkbox.checked && selectedSymptoms.size >= diagnostic.maxSymptoms) {
+        checkbox.checked = false;
+        selectionStatus.textContent = `You can choose up to ${diagnostic.maxSymptoms}. Untick one first.`;
+        return;
+      }
       if (checkbox.checked) {
         selectedSymptoms.add(problem.id);
       } else {
         selectedSymptoms.delete(problem.id);
       }
       updateSelectionStatus();
+    });
+    // Checkboxes normally tick with Space. Many people try Enter first,
+    // so let Enter tick them too.
+    checkbox.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        checkbox.click();
+      }
     });
     checkboxes.push(checkbox);
 
@@ -330,7 +352,8 @@ function createProductCards(products) {
 
     const image = document.createElement("img");
     image.src = product.image;
-    image.alt = product.alt;
+    // The product name is already in the link, so the image is decorative.
+    image.alt = "";
     image.loading = "lazy";
 
     const details = document.createElement("div");
@@ -389,7 +412,7 @@ function createShopVisitCard() {
   addressLink.className = "plant-doctor__shop-address";
   addressLink.setAttribute(
     "aria-label",
-    `Find ${name} on Google Maps at ${address}`,
+    `Find ${name} on Google Maps at ${address} (opens in a new tab)`,
   );
   addressLink.href = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
   addressLink.target = "_blank";
@@ -482,7 +505,10 @@ function renderStage({ focus = false } = {}) {
   backButton.hidden = stage === 1;
   resetButton.hidden = stage !== lastStage;
   continueButton.hidden = stage === lastStage;
-  continueButton.disabled = stage === 2 && selectedSymptoms.size === 0;
+  setButtonAvailable(
+    continueButton,
+    !(stage === 2 && selectedSymptoms.size === 0),
+  );
   continueButton.textContent = stage === 3 ? "See diagnosis" : "Continue";
 
   let heading;
@@ -503,6 +529,8 @@ function renderStage({ focus = false } = {}) {
 
 continueButton.addEventListener("click", () => {
   if (stage === 2 && selectedSymptoms.size === 0) {
+    const status = document.querySelector("#plant-doctor-symptom-status");
+    status.textContent = "Choose at least one symptom to continue.";
     return;
   }
   stage += 1;

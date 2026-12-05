@@ -22,9 +22,14 @@ const previousPageButton = document.querySelector("#care-pagination-previous");
 const nextPageButton = document.querySelector("#care-pagination-next");
 const pageStatus = document.querySelector("#care-pagination-status");
 
+const resultsStatus = document.querySelector("#care-results-status");
+
 const PAGE_SIZE = 3;
 let currentPage = 1;
 let currentPageCount = 0;
+// The "Read more" button that opened the detail view, so the Back button
+// can return keyboard focus to it.
+let lastOpenedButton = null;
 
 function showCatalogList() {
   if (catalogGrid) {
@@ -54,14 +59,24 @@ function showInPlaceDetail(article) {
   document
     .querySelector("#common-problems")
     ?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  // The button that was clicked is now hidden, so move focus to the
+  // detail heading. Screen readers then read the new content.
+  const heading = article.querySelector("h3");
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
 }
 
 function createBackButton() {
   const backBtn = document.createElement("button");
   backBtn.type = "button";
   backBtn.className = "btn btn--outline";
+  backBtn.setAttribute("aria-label", "Back to all guides");
   backBtn.textContent = "← Back to all guides";
-  backBtn.addEventListener("click", showCatalogList);
+  backBtn.addEventListener("click", () => {
+    showCatalogList();
+    lastOpenedButton?.focus();
+  });
   return backBtn;
 }
 
@@ -115,8 +130,11 @@ function createProblemCard(problem) {
   action.type = "button";
   action.className = "care-problem-card__cta";
   action.textContent = "Read more →";
+  // Every card has a "Read more" button, so give each one a unique name.
+  action.setAttribute("aria-label", `Read more about ${problem.title}`);
 
   const handleSelect = () => {
+    lastOpenedButton = action;
     renderProblemDetail(problem);
   };
 
@@ -217,8 +235,10 @@ function createGuideCard(guide) {
   action.type = "button";
   action.className = "care-problem-card__cta";
   action.textContent = "Read care guide →";
+  action.setAttribute("aria-label", `Read the ${guide.name} care guide`);
 
   const handleOpen = () => {
+    lastOpenedButton = action;
     renderGuideDetail(guide);
   };
 
@@ -308,6 +328,12 @@ function renderCatalogGrid() {
   currentPage = Math.min(currentPage, Math.max(currentPageCount, 1));
   catalogGrid.replaceChildren();
 
+  // Tell screen reader users how many results the search or filter found.
+  if (resultsStatus) {
+    resultsStatus.textContent =
+      items.length === 1 ? "1 result" : `${items.length} results`;
+  }
+
   if (items.length === 0) {
     const empty = document.createElement("p");
     empty.className = "care-checker__error";
@@ -345,12 +371,14 @@ function updatePagination() {
   pageStatus.textContent = currentPageCount
     ? `Page ${currentPage} of ${currentPageCount}`
     : "";
-  if (previousPageButton) {
-    previousPageButton.disabled = currentPage <= 1;
-  }
-  if (nextPageButton) {
-    nextPageButton.disabled = currentPage >= currentPageCount;
-  }
+  // aria-disabled (not disabled) keeps the buttons in the Tab order, so
+  // keyboard users can always find both. The click handlers do nothing
+  // on the first or last page.
+  previousPageButton?.setAttribute("aria-disabled", String(currentPage <= 1));
+  nextPageButton?.setAttribute(
+    "aria-disabled",
+    String(currentPage >= currentPageCount),
+  );
 }
 
 function renderGuideFilters() {

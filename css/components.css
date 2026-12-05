@@ -1518,6 +1518,7 @@ html.js .site-header__theme-toggle {
 
 .plant-doctor__controls .btn--outline,
 .care-pagination .btn--outline,
+.care-detail__actions .btn--outline,
 .product-detail__back {
   border-color: var(--color-border);
   color: var(--color-text-primary);
@@ -1525,6 +1526,20 @@ html.js .site-header__theme-toggle {
 
 .plant-doctor__controls [hidden] {
   display: none;
+}
+
+/* Unavailable for now, but still focusable (aria-disabled, not disabled).
+   Only the colours change, so the focus ring stays at full strength. */
+.btn[aria-disabled="true"] {
+  border-color: var(--color-border);
+  background-color: var(--color-border);
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+}
+
+.plant-doctor__symptom-option:has(input[aria-disabled="true"])
+  .plant-doctor__symptom-copy {
+  opacity: 0.6;
 }
 
 .plant-doctor__result {

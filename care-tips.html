@@ -76,8 +76,6 @@
               <div
                 id="plant-doctor-stage-content"
                 class="plant-doctor__stage-content"
-                aria-live="polite"
-                aria-atomic="false"
               ></div>
               <div class="plant-doctor__controls">
                 <button
@@ -141,11 +139,13 @@
               aria-label="Filter care content"
             ></div>
           </div>
-          <div
-            id="common-problems-grid"
-            class="care-problems__grid"
+          <p
+            id="care-results-status"
+            class="sr-only"
+            role="status"
             aria-live="polite"
-          ></div>
+          ></p>
+          <div id="common-problems-grid" class="care-problems__grid"></div>
           <nav
             id="care-pagination"
             class="care-pagination"
@@ -175,12 +175,7 @@
               the searchable care guides and Plant Doctor.
             </p>
           </noscript>
-          <div
-            id="care-guide-detail"
-            class="care-checker__result"
-            aria-live="polite"
-            hidden
-          ></div>
+          <div id="care-guide-detail" class="care-checker__result" hidden></div>
         </div>
       </section>
     </main>
