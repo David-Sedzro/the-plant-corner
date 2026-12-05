@@ -38,3 +38,29 @@ if (contactForm) {
     contactFormStatus.hidden = false;
   });
 }
+
+document.querySelectorAll(".newsletter-form").forEach((newsletterForm) => {
+  const newsletterStatus = newsletterForm.querySelector(
+    ".newsletter-form__status",
+  );
+
+  newsletterForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    if (!newsletterStatus) {
+      console.error("Newsletter form status message is missing.");
+      return;
+    }
+
+    newsletterStatus.textContent =
+      "Thanks for your interest! This demo doesn't send or store your email yet.";
+    newsletterStatus.hidden = false;
+  });
+
+  newsletterForm.addEventListener("input", () => {
+    if (newsletterStatus) {
+      newsletterStatus.hidden = true;
+      newsletterStatus.textContent = "";
+    }
+  });
+});

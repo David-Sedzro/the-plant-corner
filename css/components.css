@@ -1365,6 +1365,12 @@ html.js .site-header__theme-toggle {
   color: var(--color-text-inverse-muted);
 }
 
+.newsletter-form__status {
+  margin-top: var(--space-xs);
+  color: var(--color-text-inverse-muted);
+  font-size: var(--font-size-small);
+}
+
 .site-footer__inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
