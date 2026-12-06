@@ -971,14 +971,10 @@ html.js .site-header__theme-toggle {
 }
 
 .product-detail {
-  display: none;
+  display: block;
   scroll-margin-top: calc(var(--space-3xl) + var(--space-xl));
   padding-bottom: var(--space-xl);
   border-bottom: 1px solid var(--color-border);
-}
-
-.product-detail:target {
-  display: block;
 }
 
 .product-detail__layout {
