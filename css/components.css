@@ -370,17 +370,17 @@ html.js .site-header__theme-toggle {
 }
 
 .hero__slide:nth-child(1) {
-  background-image: var(--hero-gradient), url("../images/hero/hero-image1.jpg");
+  background-image: var(--hero-gradient), url("/images/hero/hero-image1.jpg");
   animation-delay: 0s;
 }
 
 .hero__slide:nth-child(2) {
-  background-image: var(--hero-gradient), url("../images/hero/hero-image2.jpg");
+  background-image: var(--hero-gradient), url("/images/hero/hero-image2.jpg");
   animation-delay: 5s;
 }
 
 .hero__slide:nth-child(3) {
-  background-image: var(--hero-gradient), url("../images/hero/hero-image3.jpg");
+  background-image: var(--hero-gradient), url("/images/hero/hero-image3.jpg");
   animation-delay: 10s;
 }
 
