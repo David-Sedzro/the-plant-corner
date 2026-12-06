@@ -47,11 +47,6 @@
               <label class="shop-category-select">
                 <select name="category" aria-label="Choose a product category">
                   <option value="all">All Products</option>
-                  <option value="houseplants">Houseplants</option>
-                  <option value="pots-planters">Pots &amp; Planters</option>
-                  <option value="soil-accessories">
-                    Soil &amp; Plant Accessories
-                  </option>
                 </select>
               </label>
             </div>
@@ -60,13 +55,10 @@
               <h3 class="shop-filter-group__title">Price</h3>
               <div class="shop-price-range">
                 <label>
-                  <span>Price: GH&#8373; 10</span>
+                  <span>Minimum price</span>
                   <input
                     type="range"
                     name="min-price"
-                    min="10"
-                    max="200"
-                    value="10"
                     aria-label="Minimum price"
                   />
                 </label>
@@ -77,7 +69,7 @@
           <div class="shop-results">
             <div class="shop-results__toolbar">
               <p class="shop-results__count" aria-live="polite">
-                Showing 4 of 4 products
+                Loading products...
               </p>
               <label class="shop-search">
                 <span>Search:</span>
@@ -90,125 +82,10 @@
               </label>
             </div>
 
-            <div class="product-grid products">
-              <article
-                id="indoor"
-                class="product-card product-item"
-                data-category="houseplants"
-                data-price="25"
-              >
-                <div class="product-card__image-wrapper">
-                  <img
-                    src="images/products/product3-image.jpg"
-                    alt="Illustrative photo of indoor plants grouped beside a bright window"
-                    class="product-card__image"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <div class="product-card__body">
-                  <h2 class="product-card__title">Snake Plant</h2>
-                  <p class="product-card__description">Indoor plants.</p>
-                  <p class="product-card__price">GH&#8373; 25</p>
-                  <a
-                    class="btn btn--primary"
-                    href="product-details.html#indoor"
-                    aria-label="View details for Snake Plant"
-                    >View Details</a
-                  >
-                </div>
-              </article>
-
-              <article
-                id="outdoor"
-                class="product-card product-item"
-                data-category="houseplants"
-                data-price="15"
-              >
-                <div class="product-card__image-wrapper">
-                  <img
-                    src="images/products/product4-image.jpg"
-                    alt="Illustrative photo of leafy plants arranged in pots on a patio"
-                    class="product-card__image"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <div class="product-card__body">
-                  <h2 class="product-card__title">Money Tree</h2>
-                  <p class="product-card__description">
-                    A plant for indoor spaces.
-                  </p>
-                  <p class="product-card__price">GH&#8373; 15</p>
-                  <a
-                    class="btn btn--primary"
-                    href="product-details.html#outdoor"
-                    aria-label="View details for Money Tree"
-                    >View Details</a
-                  >
-                </div>
-              </article>
-
-              <article
-                id="accessories"
-                class="product-card product-item"
-                data-category="pots-planters"
-                data-price="15"
-              >
-                <div class="product-card__image-wrapper">
-                  <img
-                    src="images/category/pots-planter.jpg"
-                    alt="Assorted plant pots and planters"
-                    class="product-card__image"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <div class="product-card__body">
-                  <h2 class="product-card__title">Pots &amp; Planters</h2>
-                  <p class="product-card__description">
-                    3 set Tile Pot for your plants.
-                  </p>
-                  <p class="product-card__price">GH&#8373; 15</p>
-                  <a
-                    class="btn btn--primary"
-                    href="product-details.html#pots"
-                    aria-label="View details for Pots and Planters"
-                    >View Details</a
-                  >
-                </div>
-              </article>
-
-              <article
-                id="soil"
-                class="product-card product-item"
-                data-category="soil-accessories"
-                data-price="10"
-              >
-                <div class="product-card__image-wrapper">
-                  <img
-                    src="images/products/product1-image.jpg"
-                    alt="Potting soil in an orange terracotta pot"
-                    class="product-card__image"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <div class="product-card__body">
-                  <h2 class="product-card__title">Potting Soil</h2>
-                  <p class="product-card__description">
-                    Soil for planting and repotting.
-                  </p>
-                  <p class="product-card__price">GH&#8373; 10</p>
-                  <a
-                    class="btn btn--primary"
-                    href="product-details.html#soil"
-                    aria-label="View details for Potting Soil"
-                    >View Details</a
-                  >
-                </div>
-              </article>
-            </div>
+            <div class="product-grid products"></div>
+            <noscript>
+              <p>Enable JavaScript to view the product catalogue.</p>
+            </noscript>
             <div class="shop-results__empty" role="status" hidden>
               <svg
                 viewBox="0 -0.5 25 25"
@@ -250,6 +127,7 @@
     <!-- Site Footer -->
     <!-- @include:footer -->
 
+    <script type="module" src="js/products.js"></script>
     <script type="module" src="js/script.js"></script>
   </body>
 </html>
