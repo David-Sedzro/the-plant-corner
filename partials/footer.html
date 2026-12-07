@@ -1,6 +1,35 @@
 <footer id="footer" class="site-footer">
   <div class="container site-footer__inner">
     <div>
+      <div class="site-footer__newsletter">
+        <h2 class="site-footer__heading">Get plant notes</h2>
+        <p class="site-footer__newsletter-copy">
+          Sign up for plant-care tips and shop updates.
+        </p>
+        <form
+          class="newsletter-form newsletter-form--footer"
+          aria-label="Footer newsletter signup"
+        >
+          <label class="newsletter-form__label" for="newsletter-footer-email">
+            Email address
+          </label>
+          <div class="newsletter-form__controls">
+            <input
+              class="newsletter-form__input"
+              id="newsletter-footer-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="you@example.com"
+              required
+            />
+            <button class="newsletter-form__button" type="submit">
+              Subscribe
+            </button>
+          </div>
+          <p class="newsletter-form__status" role="status" hidden></p>
+        </form>
+      </div>
       <a class="site-footer__brand" href="index.html">
         <span class="brand-lockup">
           <svg class="brand-mark" aria-hidden="true" viewBox="0 0 24 24">
@@ -100,65 +129,6 @@
         >Get directions</a
       >
     </div>
-    <section class="site-footer__newsletter" aria-labelledby="newsletter-title">
-      <div class="site-footer__newsletter-content">
-        <div class="site-footer__newsletter-copy">
-          <h2 id="newsletter-title" class="site-footer__heading">
-            Sign up and save
-          </h2>
-          <p id="newsletter-description">
-            Get exclusive promotions and be the first to hear about new arrivals
-            and restocks.
-          </p>
-        </div>
-        <div class="site-footer__newsletter-signup">
-          <form
-            class="site-footer__newsletter-form"
-            data-newsletter-form
-            aria-labelledby="newsletter-title"
-            aria-describedby="newsletter-description"
-          >
-            <div class="site-footer__newsletter-field">
-              <div class="site-footer__newsletter-email">
-                <label class="form-group__label" for="newsletter-email">
-                  Email
-                </label>
-                <input
-                  class="form-group__input"
-                  id="newsletter-email"
-                  name="email"
-                  type="email"
-                  autocomplete="email"
-                  placeholder="Enter your email"
-                  aria-describedby="newsletter-description"
-                  required
-                />
-              </div>
-              <button class="btn btn--primary" type="button">Subscribe</button>
-            </div>
-            <div class="site-footer__newsletter-consent">
-              <input
-                id="newsletter-consent"
-                name="consent"
-                type="checkbox"
-                required
-              />
-              <label for="newsletter-consent">
-                By subscribing, you agree to receive promotional emails and
-                updates about new stock and restocks.
-              </label>
-            </div>
-            <p
-              class="site-footer__newsletter-status"
-              data-newsletter-status
-              role="status"
-              aria-live="polite"
-              aria-atomic="true"
-            ></p>
-          </form>
-        </div>
-      </div>
-    </section>
   </div>
 
   <div class="container site-footer__bottom">
