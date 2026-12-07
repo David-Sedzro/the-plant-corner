@@ -1,5 +1,5 @@
 import plantCareData from "../data/plant-care.json";
-import { getProductById } from "../data/products.js";
+import { getProductById } from "../data/product-catalog.js";
 
 const diagnostic = plantCareData.interactiveDiagnostic;
 const problems = plantCareData.plantProblems;
