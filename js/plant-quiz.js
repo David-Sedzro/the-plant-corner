@@ -1,4 +1,5 @@
 import quizData from "../data/plant-quiz.json";
+import catalog from "../data/products.json";
 import { calculateRecommendations } from "./plant-recommendations.js";
 
 const quizRoot = document.querySelector("#plant-quiz");
@@ -14,37 +15,20 @@ function makeElement(tag, className, text) {
   return element;
 }
 
-async function loadCatalogue() {
-  const response = await fetch(new URL("./shop.html", window.location.href));
-  if (!response.ok) {
-    throw new Error(`Shop catalogue request failed (${response.status}).`);
-  }
-
-  const markup = await response.text();
-  const shopDocument = new DOMParser().parseFromString(markup, "text/html");
-  return [
-    ...shopDocument.querySelectorAll(
-      ".product-card[data-category='houseplants']",
-    ),
-  ]
-    .map((card) => {
-      const link = card.querySelector(".product-card__body a[href]");
-      const image = card.querySelector(".product-card__image");
-      const priceText = card.querySelector(".product-card__price")?.textContent;
-      const priceMatch = priceText?.match(/[\d,.]+/);
-      const price = Number(priceMatch?.[0].replaceAll(",", ""));
-      if (!card.id || !link || !image || !Number.isFinite(price)) return null;
-
-      return {
-        id: card.id,
-        name: card.querySelector(".product-card__title")?.textContent.trim(),
-        image: new URL(image.getAttribute("src"), window.location.href).href,
-        imageAlt: image.alt,
-        price,
-        href: new URL(link.getAttribute("href"), window.location.href).href,
-      };
-    })
-    .filter((plant) => plant?.name);
+function loadCatalogue() {
+  return catalog.products
+    .filter((product) => product.category === "houseplants")
+    .map((product) => ({
+      id: product.shopId,
+      name: product.name,
+      image: new URL(product.image, window.location.href).href,
+      imageAlt: product.imageAlt,
+      price: product.price,
+      href: new URL(
+        `./product-details.html#${product.id}`,
+        window.location.href,
+      ).href,
+    }));
 }
 
 function buildQuizFrame() {
@@ -331,7 +315,7 @@ function restartQuiz() {
 const quizFrame = buildQuizFrame();
 
 try {
-  cataloguePlants = await loadCatalogue();
+  cataloguePlants = loadCatalogue();
   if (!cataloguePlants.length) {
     throw new Error("No purchasable plants were found in the Shop catalogue.");
   }
