@@ -6,6 +6,7 @@
     : null;
   let savedTheme = null;
 
+  // Load a previously selected theme before rendering the page.
   try {
     savedTheme = localStorage.getItem(storageKey);
   } catch (error) {
@@ -36,6 +37,7 @@
       );
     };
 
+    // Save explicit user choices so they take priority on later visits.
     themeToggle.addEventListener("click", () => {
       const nextTheme = getCurrentTheme() === "dark" ? "light" : "dark";
       root.dataset.theme = nextTheme;
