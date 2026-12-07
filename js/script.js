@@ -25,6 +25,7 @@ const contactForm = document.querySelector(".contact-form");
 if (contactForm) {
   const contactFormStatus = contactForm.querySelector(".contact-form__status");
 
+  // Keep this demo form local while providing visible submission feedback.
   contactForm.addEventListener("submit", (event) => {
     event.preventDefault();
 
