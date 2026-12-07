@@ -1,5 +1,5 @@
 import quizData from "../data/plant-quiz.json";
-import catalog from "../data/products.json";
+import { products } from "./data/product-catalog.js";
 import { calculateRecommendations } from "./plant-recommendations.js";
 
 const quizRoot = document.querySelector("#plant-quiz");
@@ -16,7 +16,7 @@ function makeElement(tag, className, text) {
 }
 
 function loadCatalogue() {
-  return catalog.products
+  return products
     .filter((product) => product.category === "houseplants")
     .map((product) => ({
       id: product.shopId,
