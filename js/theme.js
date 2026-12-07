@@ -1,3 +1,5 @@
+import "./pages/newsletter.js";
+
 (() => {
   const root = document.documentElement;
   const storageKey = "amas-plant-corner-theme";

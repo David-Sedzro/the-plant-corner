@@ -34,15 +34,19 @@
         </div>
       </section>
 
-      <div class="container product-detail-list"></div>
-      <noscript>
-        <p class="container">Enable JavaScript to view product details.</p>
-      </noscript>
+      <div class="container product-detail-list">
+        <div id="product-detail" aria-live="polite">
+          <noscript>
+            <p>Please enable JavaScript to view product details.</p>
+          </noscript>
+        </div>
+      </div>
     </main>
 
     <!-- @include:footer -->
 
     <script type="module" src="js/products.js"></script>
     <script type="module" src="js/script.js"></script>
+    <script type="module" src="js/pages/product-details.js"></script>
   </body>
 </html>
