@@ -307,7 +307,7 @@
 
 .plant-result__why-heading,
 .plant-result__tradeoff-heading {
-  margin-bottom: var(--space-sm);
+  margin: var(--space-sm);
   color: var(--color-text-primary);
   font-size: var(--font-size-body);
 }
