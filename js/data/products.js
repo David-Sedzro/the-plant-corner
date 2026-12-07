@@ -1,7 +1,7 @@
-import snakePlantImg from "../../images/products/product3-image.jpg";
-import moneyTreeImg from "../../images/products/product4-image.jpg";
-import potsPlantersImg from "../../images/category/pots-planter.jpg";
-import pottingSoilImg from "../../images/products/product1-image.jpg";
+import snakePlantImg from "/images/products/product3-image.jpg";
+import moneyTreeImg from "/images/products/product4-image.jpg";
+import potsPlantersImg from "/images/category/pots-planter.jpg";
+import pottingSoilImg from "/images/products/product1-image.jpg";
 
 export const CATEGORIES = [
   { id: "all", label: "All Products" },
