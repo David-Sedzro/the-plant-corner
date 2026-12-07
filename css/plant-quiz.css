@@ -12,7 +12,6 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
 }
 
 .plant-quiz__eyebrow,
@@ -27,7 +26,7 @@
 .shop-quiz-invitation h2 {
   margin-bottom: var(--space-xs);
   color: var(--color-text-primary);
-  font-size: var(--font-size-h2);
+  font-size: var(--font-size-h3);
 }
 
 .shop-quiz-invitation p:last-of-type {
@@ -115,7 +114,7 @@
 }
 
 .plant-quiz__content {
-  padding: var(--space-md) clamp(var(--space-lg), 5vw, var(--space-2xl))
+  padding: var(--space-sm) clamp(var(--space-lg), 5vw, var(--space-2xl))
     clamp(var(--space-lg), 5vw, var(--space-2xl));
 }
 
@@ -241,10 +240,9 @@
   align-items: start;
   gap: var(--space-lg);
   overflow: hidden;
-  border: 1px solid var(--color-border);
+  /* border: 1px solid var(--color-border); */
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
 }
 
 .plant-result__image-wrapper {
@@ -264,7 +262,7 @@
 
 .plant-result__details {
   min-width: 0;
-  padding: 0 var(--space-lg) var(--space-lg);
+  /* padding: 0 var(--space-sm) var(--space-md); */
 }
 
 .plant-result__name {
