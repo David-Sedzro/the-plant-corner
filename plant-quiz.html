@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Find a plant that fits your light, routine, and budget with Ama's Plant Corner."
+    />
+    <title>Find Your Plant | Ama's Plant Corner</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script type="module" src="js/theme.js"></script>
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/plant-quiz.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <!-- @include:header -->
+
+    <main id="main-content">
+      <section class="shop-page-banner" aria-labelledby="quiz-page-title">
+        <div class="container">
+          <h1 id="quiz-page-title">Your Plant Match</h1>
+          <nav class="shop-breadcrumb" aria-label="Breadcrumb">
+            <a href="index.html">Home</a>
+            <span aria-hidden="true">/</span>
+            <a href="shop.html">Shop</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Plant quiz</span>
+          </nav>
+        </div>
+      </section>
+
+      <section class="plant-quiz-section">
+        <div class="container plant-quiz-container">
+          <div id="plant-quiz" class="plant-quiz" aria-live="polite">
+            <p class="plant-quiz__loading">Finding the right plants for you…</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- @include:footer -->
+    <script type="module" src="js/plant-quiz.js"></script>
+  </body>
+</html>

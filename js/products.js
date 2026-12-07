@@ -1,6 +1,9 @@
-import catalog from "../data/products.json";
-
-const { categories, products } = catalog;
+import {
+  categories,
+  formatPrice,
+  getProductById,
+  products,
+} from "./data/product-catalog.js";
 
 // Build text nodes with textContent so catalog content is treated as plain text.
 function createTextElement(tagName, className, text) {
@@ -37,7 +40,7 @@ function createProductCard(product) {
       "product-card__description",
       product.shopDescription,
     ),
-    createTextElement("p", "product-card__price", `GH₵ ${product.price}`),
+    createTextElement("p", "product-card__price", formatPrice(product.price)),
   );
 
   const detailsLink = document.createElement("a");
@@ -76,7 +79,7 @@ function createProductDetail(product) {
   content.append(
     createTextElement("p", "product-detail__category", product.displayCategory),
     createTextElement("h2", "product-detail__title", product.name),
-    createTextElement("p", "product-detail__price", `GH₵ ${product.price}`),
+    createTextElement("p", "product-detail__price", formatPrice(product.price)),
     createTextElement("p", "product-detail__description", product.description),
     createTextElement(
       "h3",
@@ -161,6 +164,27 @@ if (shopGrid) {
     shopMinPrice.value = String(minimumAvailablePrice);
 
     const shopProducts = shopGrid.querySelectorAll(".product-item");
+    const categoryAliases = {
+      soil: "soil-accessories",
+      pots: "pots-planters",
+      plants: "houseplants",
+    };
+    const requestedCategory = new URLSearchParams(window.location.search).get(
+      "category",
+    );
+    const normalizedCategory = requestedCategory
+      ? (categoryAliases[requestedCategory.toLowerCase()] ?? requestedCategory)
+      : null;
+    const hasValidRequestedCategory =
+      normalizedCategory &&
+      Array.from(shopCategory.options).some(
+        (option) => option.value === normalizedCategory,
+      );
+
+    if (hasValidRequestedCategory) {
+      shopCategory.value = normalizedCategory;
+    }
+
     const updateShopResults = () => {
       const searchTerm = shopSearch.value.trim().toLocaleLowerCase();
       const selectedCategory = shopCategory.value;
@@ -197,21 +221,79 @@ if (shopGrid) {
     };
 
     shopSearch.addEventListener("input", updateShopResults);
-    shopCategory.addEventListener("change", updateShopResults);
+    shopCategory.addEventListener("change", () => {
+      shopProducts.forEach((product) =>
+        product.classList.remove("is-highlighted"),
+      );
+      updateShopResults();
+    });
     shopMinPrice.addEventListener("input", updateShopResults);
     updateShopResults();
+
+    if (hasValidRequestedCategory) {
+      const matchingProducts = Array.from(shopProducts).filter(
+        (product) => !product.hidden,
+      );
+
+      if (normalizedCategory !== "all") {
+        matchingProducts.forEach((product) =>
+          product.classList.add("is-highlighted"),
+        );
+      }
+
+      matchingProducts[0]?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }
   }
 }
 
-const productDetailList = document.querySelector(".product-detail-list");
+const productDetailRoot = document.querySelector("#product-detail");
 
-if (productDetailList) {
-  productDetailList.replaceChildren(...products.map(createProductDetail));
+if (productDetailRoot) {
+  const queryId = new URLSearchParams(window.location.search).get("id");
+  const hashId = window.location.hash.slice(1);
+  const selectedProduct =
+    (queryId && getProductById(queryId)) || (hashId && getProductById(hashId));
+
+  if (!selectedProduct) {
+    const message = createTextElement(
+      "p",
+      "",
+      "Choose a product from the shop to see its details.",
+    );
+    const shopLink = createTextElement(
+      "a",
+      "btn btn--outline product-detail__back",
+      "Back to shop",
+    );
+    shopLink.href = "shop.html";
+    productDetailRoot.replaceChildren(message, shopLink);
+  } else {
+    productDetailRoot.replaceChildren(createProductDetail(selectedProduct));
+    document.getElementById(selectedProduct.id)?.scrollIntoView();
+  }
 }
 
-// Wait for rendered product sections before scrolling to a linked product.
-if (window.location.hash) {
-  requestAnimationFrame(() => {
-    document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
-  });
+const productDetailBackLinks = document.querySelectorAll(
+  ".product-detail__back",
+);
+const previousPage = document.referrer ? new URL(document.referrer) : null;
+
+if (
+  previousPage?.origin === window.location.origin &&
+  (previousPage.pathname.endsWith("/care-tips.html") ||
+    previousPage.pathname.endsWith("/shop.html"))
+) {
+  for (const link of productDetailBackLinks) {
+    if (previousPage.pathname.endsWith("/care-tips.html")) {
+      link.textContent = "Back to Plant Doctor";
+    }
+
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      window.history.back();
+    });
+  }
 }
