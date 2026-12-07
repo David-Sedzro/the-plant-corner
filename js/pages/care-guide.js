@@ -7,7 +7,15 @@ const images = import.meta.glob(
   "/images/{symptoms,products,hero}/*.{jpg,webp}",
   { eager: true, import: "default" },
 );
-const getImageUrl = (path) => (path ? images[`/images/${path}`] : undefined);
+const getImageUrl = (path) => {
+  if (!path) {
+    return undefined;
+  }
+
+  return (
+    images[`/images/${path}`] ?? `${import.meta.env.BASE_URL}images/${path}`
+  );
+};
 
 let activeGuideCategory = "all";
 let guideSearchQuery = "";
