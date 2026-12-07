@@ -61,5 +61,6 @@ export default defineConfig({
     shop: resolve(import.meta.dirname, "shop.html"),
     product: resolve(import.meta.dirname, "product-details.html"),
     care: resolve(import.meta.dirname, "care-tips.html"),
+    quiz: resolve(import.meta.dirname, "plant-quiz.html"),
   },
 });
