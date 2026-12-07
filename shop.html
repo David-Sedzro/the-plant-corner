@@ -64,11 +64,6 @@
               <label class="shop-category-select">
                 <select name="category" aria-label="Choose a product category">
                   <option value="all">All Products</option>
-                  <option value="houseplants">Houseplants</option>
-                  <option value="pots-planters">Pots &amp; Planters</option>
-                  <option value="soil-accessories">
-                    Soil &amp; Plant Accessories
-                  </option>
                 </select>
               </label>
             </div>
@@ -77,13 +72,10 @@
               <h3 class="shop-filter-group__title">Price</h3>
               <div class="shop-price-range">
                 <label>
-                  <span>Price: GH&#8373; 10</span>
+                  <span>Minimum price</span>
                   <input
                     type="range"
                     name="min-price"
-                    min="10"
-                    max="200"
-                    value="10"
                     aria-label="Minimum price"
                   />
                 </label>
@@ -93,7 +85,9 @@
 
           <div class="shop-results">
             <div class="shop-results__toolbar">
-              <p class="shop-results__count">Showing 1–4 of 4 products</p>
+              <p class="shop-results__count" aria-live="polite">
+                Loading products...
+              </p>
               <label class="shop-search">
                 <span>Search:</span>
                 <input
@@ -105,10 +99,42 @@
               </label>
             </div>
 
-            <div class="product-grid products">
-              <noscript>
-                <p>Please enable JavaScript to view and filter products.</p>
-              </noscript>
+            <div class="product-grid products"></div>
+            <noscript>
+              <p>Enable JavaScript to view the product catalogue.</p>
+            </noscript>
+            <div class="shop-results__empty" role="status" hidden>
+              <svg
+                viewBox="0 -0.5 25 25"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  fill-rule="evenodd"
+                  clip-rule="evenodd"
+                  d="M5.5 11.493C5.50364 8.39226 7.69698 5.72579 10.7388 5.12416C13.7807 4.52253 16.8239 6.15327 18.0077 9.0192C19.1915 11.8851 18.186 15.1881 15.6063 16.9085C13.0265 18.6288 9.59077 18.2874 7.4 16.093C6.18148 14.8725 5.49799 13.2177 5.5 11.493Z"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M16.062 16.568L19.5 19.993"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="m10 9 5 5m0-5-5 5"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <p>No products match your criteria.</p>
             </div>
           </div>
         </div>
@@ -118,6 +144,7 @@
     <!-- Site Footer -->
     <!-- @include:footer -->
 
+    <script type="module" src="js/products.js"></script>
     <script type="module" src="js/script.js"></script>
     <script type="module" src="js/pages/shop.js"></script>
   </body>
