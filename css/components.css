@@ -2249,9 +2249,9 @@ html.js .site-header__theme-toggle {
 @media (min-width: 80em) {
   .site-footer__inner {
     grid-template-columns:
-      minmax(0, 1.1fr)
-      minmax(0, 0.65fr)
-      minmax(16rem, 1.1fr)
+      minmax(0, 1.05fr)
+      minmax(0, 0.5fr)
+      minmax(18rem, 1.1fr)
       minmax(0, 1.45fr);
     gap: var(--space-lg);
   }
