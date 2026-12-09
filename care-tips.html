@@ -20,111 +20,169 @@
     <!-- @include:header -->
 
     <main id="main-content">
-      <section class="care-page-hero" aria-labelledby="care-page-title">
-        <div class="container care-page-hero__content">
-          <h1 id="care-page-title" class="care-page-hero__title">
-            Plant Care Tips
-          </h1>
+      <section class="shop-page-banner" aria-labelledby="care-page-title">
+        <div class="container">
+          <h1 id="care-page-title">Plant Care Tips</h1>
+          <nav class="shop-breadcrumb" aria-label="Breadcrumb">
+            <a href="index.html">Home</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Plant Care Tips</span>
+          </nav>
         </div>
       </section>
 
       <section
-        id="care-basics"
-        class="section"
-        aria-labelledby="care-basics-title"
+        id="plant-doctor"
+        class="section care-checker-section"
+        aria-labelledby="plant-doctor-title"
       >
         <div class="container">
-          <div class="section-heading">
-            <h2 id="care-basics-title" class="section-heading__title">
-              Care for different kinds of plants
+          <div class="care-checker__heading">
+            <h2 id="plant-doctor-title" class="section-heading__title">
+              What’s wrong with your plant?
             </h2>
             <p class="section-heading__subtitle">
-              Use these tips as a starting point, and adjust to your plant,
-              soil, and the season.
+              Tell us what you’re seeing and get practical next steps.
             </p>
           </div>
 
-          <div class="care-guide" aria-label="Plant care tips">
-            <details id="houseplants" class="care-guide__item">
-              <summary class="care-guide__summary">
-                <span class="care-guide__question">Houseplants</span>
-              </summary>
-              <div class="care-guide__body">
-                <p>
-                  Most houseplants prefer bright, indirect light. Keep them out
-                  of harsh afternoon sun, which can scorch leaves.
-                </p>
-                <p>
-                  As a rough guide, check the soil every 5–7 days and water when
-                  the top inch (about 2–3 cm) feels dry. Water thoroughly, let
-                  excess drain, and empty the saucer so the roots do not sit in
-                  water. Adjust the timing to the plant and weather.
-                </p>
+          <div class="plant-doctor">
+            <div id="plant-doctor-panel" class="plant-doctor__panel">
+              <div class="plant-doctor__progress">
+                <p id="plant-doctor-step" class="plant-doctor__step"></p>
+                <ol
+                  id="plant-doctor-progress"
+                  class="plant-doctor__progress-steps"
+                  aria-label="Plant Doctor steps"
+                >
+                  <li data-step="1">
+                    <span class="plant-doctor__step-number">1</span>
+                    <span>Plant</span>
+                  </li>
+                  <li data-step="2">
+                    <span class="plant-doctor__step-number">2</span>
+                    <span>Symptoms</span>
+                  </li>
+                  <li data-step="3">
+                    <span class="plant-doctor__step-number">3</span>
+                    <span>Soil</span>
+                  </li>
+                  <li data-step="4">
+                    <span class="plant-doctor__step-number">4</span>
+                    <span>Diagnosis</span>
+                  </li>
+                </ol>
               </div>
-            </details>
-
-            <details id="succulents-cacti" class="care-guide__item">
-              <summary class="care-guide__summary">
-                <span class="care-guide__question">Succulents &amp; cacti</span>
-              </summary>
-              <div class="care-guide__body">
-                <p>
-                  These plants prefer bright light and can often handle direct
-                  sun. Introduce stronger sunlight gradually to reduce the
-                  chance of leaf scorch.
-                </p>
-                <p>
-                  They store water in their leaves and stems, so let the soil
-                  dry completely before watering again. Every 2–3 weeks can be a
-                  starting point in warm, bright conditions, but check the soil
-                  rather than relying on a fixed schedule. Use a fast-draining
-                  mix and a pot with drainage holes.
-                </p>
+              <div
+                id="plant-doctor-stage-content"
+                class="plant-doctor__stage-content"
+              ></div>
+              <div class="plant-doctor__controls">
+                <button
+                  id="plant-doctor-back"
+                  class="btn btn--outline"
+                  type="button"
+                  hidden
+                >
+                  Back
+                </button>
+                <button
+                  id="plant-doctor-continue"
+                  class="btn btn--primary"
+                  type="button"
+                >
+                  Continue
+                </button>
+                <button
+                  id="plant-doctor-reset"
+                  class="btn btn--outline"
+                  type="button"
+                  hidden
+                >
+                  Start over
+                </button>
               </div>
-            </details>
-
-            <details id="tropical-plants" class="care-guide__item">
-              <summary class="care-guide__summary">
-                <span class="care-guide__question">Tropical plants</span>
-              </summary>
-              <div class="care-guide__body">
-                <p>
-                  Keep tropical plants in a warm spot with bright, indirect
-                  light. Avoid cold drafts and direct airflow from
-                  air-conditioning vents.
-                </p>
-                <p>
-                  Many enjoy higher humidity. Group plants together or place a
-                  tray of water nearby; occasional gentle misting can help, but
-                  avoid leaving leaves constantly wet.
-                </p>
-              </div>
-            </details>
-
-            <details id="outdoor-plants" class="care-guide__item">
-              <summary class="care-guide__summary">
-                <span class="care-guide__question">Outdoor plants</span>
-              </summary>
-              <div class="care-guide__body">
-                <p>
-                  During the dry season, check outdoor pots and beds regularly.
-                  Water early in the morning or later in the evening to reduce
-                  water loss from heat. Water the soil deeply, while making sure
-                  containers can drain freely.
-                </p>
-                <p>
-                  During the growing season, a general-purpose fertilizer every
-                  4–6 weeks may help. Follow the product label and avoid
-                  fertilizing dry or stressed plants.
-                </p>
-              </div>
-            </details>
+            </div>
           </div>
+        </div>
+      </section>
+
+      <section
+        id="common-problems"
+        class="section"
+        aria-labelledby="common-problems-title"
+      >
+        <div class="container">
+          <div class="section-heading">
+            <h2 id="common-problems-title" class="section-heading__title">
+              Common Plant problems &amp; care guides
+            </h2>
+            <p class="section-heading__subtitle">
+              Spot a familiar symptom? search our care guides and plant problems
+              to find practical next steps.
+            </p>
+          </div>
+          <div class="care-controls">
+            <label class="care-controls__search">
+              <span class="sr-only">Search care guides and plant problems</span>
+              <input
+                id="care-guide-search"
+                type="search"
+                placeholder="Search plants, symptoms, or care"
+                aria-label="Search care guides and plant problems"
+              />
+            </label>
+            <div
+              id="care-guide-filters"
+              class="care-controls__pills"
+              role="group"
+              aria-label="Filter care content"
+            ></div>
+          </div>
+          <p
+            id="care-results-status"
+            class="sr-only"
+            role="status"
+            aria-live="polite"
+          ></p>
+          <div id="common-problems-grid" class="care-problems__grid"></div>
+          <nav
+            id="care-pagination"
+            class="care-pagination"
+            aria-label="Care guide pages"
+            hidden
+          >
+            <button
+              id="care-pagination-previous"
+              class="btn btn--outline"
+              type="button"
+            >
+              Previous
+            </button>
+            <p id="care-pagination-status" aria-live="polite"></p>
+            <button
+              id="care-pagination-next"
+              class="btn btn--outline"
+              type="button"
+            >
+              Next
+            </button>
+          </nav>
+          <noscript>
+            <p class="care-checker__disclaimer">
+              Check soil moisture before watering, keep drainage holes clear,
+              and isolate plants with visible pests. Enable JavaScript to use
+              the searchable care guides and Plant Doctor.
+            </p>
+          </noscript>
+          <div id="care-guide-detail" class="care-checker__result" hidden></div>
         </div>
       </section>
     </main>
 
     <!-- @include:footer -->
+    <script type="module" src="js/pages/care-guide.js"></script>
+    <script type="module" src="js/pages/plant-doctor.js"></script>
     <script type="module" src="js/script.js"></script>
   </body>
 </html>

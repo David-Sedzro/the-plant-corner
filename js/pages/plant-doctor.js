@@ -1,5 +1,5 @@
 import plantCareData from "../data/plant-care.json";
-import { getProductById } from "../data/product-catalog.js";
+import { formatPrice, getProductById } from "../data/product-catalog.js";
 
 const diagnostic = plantCareData.interactiveDiagnostic;
 const problems = plantCareData.plantProblems;
@@ -284,13 +284,6 @@ function createSoilStep() {
 
 // --- Step 4: diagnosis ----------------------------------------------------
 
-// Scoring:
-// 1. Every cause listed under a chosen symptom gets `symptomPoints`.
-// 2. The soil answer gives `soilPoints` to the causes it supports and
-//    removes the causes it rules out (e.g. dry soil rules out overwatering).
-// 3. The highest score is the diagnosis. If two causes tie, the one that
-//    appears first in the data wins, because each symptom lists its most
-//    common cause first (and Array.sort keeps that order for ties).
 function getDiagnosis() {
   const scores = new Map(); // causeId → points
 
@@ -342,6 +335,9 @@ function createProductCards(products) {
   for (const { id, reason } of products) {
     const product = getProductById(id);
     if (!product) {
+      console.warn(
+        `Plant Doctor: product "${id}" is not in the catalogue; its recommendation was skipped.`,
+      );
       continue;
     }
 
@@ -364,7 +360,7 @@ function createProductCards(products) {
 
     const price = document.createElement("p");
     price.className = "plant-doctor__product-price";
-    price.textContent = `GH₵ ${product.price}`;
+    price.textContent = formatPrice(product.price);
 
     const viewLink = document.createElement("span");
     viewLink.className = "plant-doctor__product-action";

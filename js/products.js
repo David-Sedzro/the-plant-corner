@@ -191,7 +191,7 @@ if (shopGrid) {
       const minimumPrice = Number(shopMinPrice.value);
       let visibleProductCount = 0;
 
-      shopPriceLabel.textContent = `Minimum price: GH₵ ${minimumPrice}`;
+      shopPriceLabel.textContent = `Minimum price: ${formatPrice(minimumPrice)}`;
 
       shopProducts.forEach((product) => {
         const searchableText = [
