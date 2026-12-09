@@ -113,3 +113,36 @@ A 4-step diagnosis on the Plant Care page ([care-tips.html](../../care-tips.html
 - **Ama can add to it without a developer.** New symptoms, causes and products are just new entries in the JSON file, and the scoring and the page pick them up automatically.
 
 **Limitations.** The diagnosis follows fixed rules. It only knows the 7 symptoms and 16 causes in the data, and it says "likely cause", not a certain one. The business benefits above are what I expect, not something I've measured.
+
+### Alvin: improvement: Plant Recommendation
+
+_Built on the [`feature/find-perfect-plant`](https://github.com/David-Sedzro/the-plant-corner/tree/feature/find-perfect-plant) branch and added in [PR #13](https://github.com/David-Sedzro/the-plant-corner/pull/13). Code: [shop.html](../../shop.html), [plant-quiz.html](../../plant-quiz.html), [plant-quiz.js](../../js/plant-quiz.js), [plant-recommendations.js](../../js/plant-recommendations.js), and [plant-quiz.json](../../js/data/plant-quiz.json)._
+
+#### The problem
+
+The Shop page already lets customers search by name, choose a category and set a minimum price. Those controls help someone find a product they already have in mind, but they do not compare a plant with the customer's space or care routine. For example, the current listings include a GH₵ 25 Snake Plant, whose notes describe bright indirect light and letting the soil dry between waterings, and a GH₵ 15 Money Tree, whose care notes are broader and recommend regular soil checks. A customer looking only at the prices cannot tell which is more suitable for their home or habits.
+
+That gap is particularly difficult for beginners. They may not know which care details to compare, or that light and watering are more than small differences between product descriptions. Someone who sometimes forgets to water may choose the cheaper listing without noticing that its notes call for regular soil checks; someone with a bright, sunny spot may need to know that the Snake Plant profile advises against prolonged harsh direct sun. A poor fit can make care frustrating, while too much uncertainty can stop the customer from choosing at all.
+
+I added a quiz invitation to the Shop page so unsure customers can start with what they know—their light, routine, experience, intended placement and budget—instead of needing to know a plant's name or care terms first. It narrows the available choices and shows why a plant ranked well, while still making trade-offs visible rather than promising a perfect answer.
+
+#### What I built
+
+The Shop page's "Not Sure Which Plant to Choose?" panel links to a separate Plant quiz page. It asks five single-choice questions, one at a time:
+
+| Question      | What the customer chooses                                                      | Why I ask                                                                                                  |
+| ------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| 1. Sunlight   | How much light reaches the spot where the plant will live                      | A plant can be a poor fit if its light needs do not match that spot                                        |
+| 2. Watering   | Whether they sometimes forget, water about weekly, or prefer regular attention | The routine should be manageable for the person caring for it                                              |
+| 3. Experience | Whether they are new to plants, have some experience, or are experienced       | A beginner may prefer forgiving care, while an experienced owner may be comfortable checking in more often |
+| 4. Placement  | Bedroom, living room, office or an outdoor space                               | This checks whether the listing's indoor or outdoor guidance fits the intended location                    |
+| 5. Budget     | Up to GH₵ 15, GH₵ 16–25, over GH₵ 25, or no preference                         | Price is part of choosing a plant, so the customer can include it in the match                             |
+
+#### Why it's worth keeping: value to Ama's business
+
+- **It helps customers choose without needing Ama's assistance.** Instead of browsing the whole catalogue, customers answer five simple questions about sunlight, watering, experience, placement and budget to find a plant that suits their circumstances.
+- **It explains the recommendation instead of making a bare suggestion.** The customer can compare the reasons and care notes with their own answers, including a warning when a match has a drawback. That is more useful and more honest than calling every result a perfect fit.
+- **It takes the customer back to a real product.** The quiz uses the shared catalogue for its product card and links to the product details, so the recommendation can lead directly to the next step in shopping.
+- **It can be maintained as the range changes.** Questions, answer options, scoring weights and explanations are stored in plant-quiz.json, while product details come from the shared catalogue. This avoids duplicating product information and makes future updates easier.
+
+**Limitations.** This is a fixed guide, not an actual botanical assessment: the scores are hand-written, and the quiz does not inspect a customer's room or ask Ama to confirm the result.
