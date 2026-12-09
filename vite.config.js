@@ -55,6 +55,8 @@ function htmlPartials() {
 }
 
 export default defineConfig({
+  // GitHub Pages serves the site from /the-plant-corner/, not the domain root.
+  base: "/the-plant-corner/",
   plugins: [htmlPartials()],
   input: {
     main: resolve(import.meta.dirname, "index.html"),
