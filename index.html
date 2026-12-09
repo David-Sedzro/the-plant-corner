@@ -319,7 +319,28 @@
               </p>
             </div>
 
-            <form class="form contact-form" method="post">
+            <form
+              class="form contact-form"
+              method="post"
+              action="https://api.web3forms.com/submit"
+            >
+              <input
+                type="hidden"
+                name="access_key"
+                value="809b5644-1900-4943-ac51-30b08fe3b180"
+              />
+              <input
+                type="hidden"
+                name="subject"
+                value="New question from customer"
+              />
+              <input
+                type="checkbox"
+                name="botcheck"
+                hidden
+                tabindex="-1"
+                autocomplete="off"
+              />
               <p>
                 Fields marked with an asterisk (<span
                   class="required-indicator"

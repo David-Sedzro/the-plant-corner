@@ -109,7 +109,22 @@
       <form
         class="newsletter-form newsletter-form--footer"
         aria-label="Footer newsletter signup"
+        method="post"
+        action="https://api.web3forms.com/submit"
       >
+        <input
+          type="hidden"
+          name="access_key"
+          value="94f73ff6-12ed-4460-8401-7e575de193fe"
+        />
+        <input type="hidden" name="subject" value="New newsletter signup" />
+        <input
+          type="checkbox"
+          name="botcheck"
+          hidden
+          tabindex="-1"
+          autocomplete="off"
+        />
         <label class="newsletter-form__label" for="newsletter-footer-email">
           Email address
         </label>
