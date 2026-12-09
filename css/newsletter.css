@@ -1,7 +1,5 @@
 .site-footer__newsletter {
-  margin-bottom: var(--space-lg);
-  padding-bottom: var(--space-lg);
-  border-bottom: 1px solid var(--color-border-inverse);
+  min-width: 0;
 }
 
 .site-footer__newsletter-copy {
@@ -28,6 +26,7 @@
 }
 
 .newsletter-form__input {
+  flex: 1 1 auto;
   width: 100%;
   min-width: 0;
   min-height: var(--touch-target-min);
@@ -38,13 +37,34 @@
   color: var(--color-text-primary);
 }
 
+.newsletter-form__consent {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  font-size: var(--font-size-small);
+}
+
+.newsletter-form__consent input {
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.125rem 0 0;
+  accent-color: var(--color-secondary);
+}
+
+.newsletter-form--footer .newsletter-form__consent {
+  color: var(--color-text-inverse-muted);
+}
+
 .newsletter-form__input:focus-visible,
+.newsletter-form__consent input:focus-visible,
 .newsletter-form__button:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: var(--focus-ring-offset);
 }
 
 .newsletter-form__button {
+  flex: 0 0 auto;
   min-height: var(--touch-target-min);
   padding: var(--space-xs) var(--space-md);
   border: 0;
@@ -71,6 +91,7 @@
 }
 
 .newsletter-form--footer .newsletter-form__input:focus-visible,
+.newsletter-form--footer .newsletter-form__consent input:focus-visible,
 .newsletter-form--footer .newsletter-form__button:focus-visible {
   outline-color: var(--color-secondary);
 }
@@ -81,12 +102,10 @@
   font-size: var(--font-size-small);
 }
 
+/* Small screens: input and button each take the full width.
+   Wider screens: the button sits beside the input. */
 @media (min-width: 34em) {
   .newsletter-form__controls {
     flex-direction: row;
-  }
-
-  .newsletter-form__button {
-    flex: 0 0 auto;
   }
 }

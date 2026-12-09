@@ -1125,17 +1125,6 @@ html.js .site-header__theme-toggle {
   object-position: 70% center;
 }
 
-.about__image-caption {
-  position: absolute;
-  z-index: 1;
-  right: var(--space-md);
-  bottom: var(--space-md);
-  left: var(--space-md);
-  color: var(--color-text-inverse);
-  font-size: var(--font-size-small);
-  text-shadow: var(--shadow-text-card);
-}
-
 .about__content {
   display: flex;
   flex-direction: column;
@@ -1167,56 +1156,6 @@ html.js .site-header__theme-toggle {
 }
 
 /* Plant Care Page */
-.care-page-hero {
-  padding-block: clamp(var(--space-xl), 5vw, var(--space-3xl));
-  background-color: var(--color-surface);
-  text-align: center;
-}
-
-.care-page-hero__content {
-  max-width: var(--container-max);
-}
-
-.care-page-hero__title {
-  margin-bottom: var(--space-sm);
-  color: var(--color-link);
-  font-size: clamp(2rem, 5vw, 3.25rem);
-}
-
-.care-page-hero__layout {
-  display: grid;
-  gap: var(--space-xl);
-  text-align: left;
-}
-
-.care-page-hero__eyebrow {
-  margin: 0 0 var(--space-xs);
-  color: var(--color-link);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.care-page-hero__description {
-  max-width: 38rem;
-  color: var(--color-text-secondary);
-}
-
-.care-page-hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-md);
-  margin-top: var(--space-lg);
-}
-
-.care-page-hero__secondary-link {
-  color: var(--color-link);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
 
 .care-detail__actions {
   display: flex;
@@ -1504,32 +1443,6 @@ html.js .site-header__theme-toggle {
   font-size: var(--font-size-small);
 }
 
-.plant-doctor__cause-list {
-  display: grid;
-  gap: var(--space-md);
-  margin: 0;
-  padding-left: var(--space-lg);
-}
-
-.plant-doctor__cause {
-  display: grid;
-  gap: var(--space-xs);
-  min-width: 0;
-  padding-bottom: var(--space-sm);
-}
-
-.plant-doctor__cause h4,
-.plant-doctor__cause h5,
-.plant-doctor__cause ul,
-.plant-doctor__cause ol {
-  margin: 0;
-}
-
-.plant-doctor__cause ul,
-.plant-doctor__cause ol {
-  padding-left: var(--space-lg);
-}
-
 .plant-doctor__controls {
   display: flex;
   flex-wrap: wrap;
@@ -1563,31 +1476,6 @@ html.js .site-header__theme-toggle {
 .plant-doctor__symptom-option:has(input[aria-disabled="true"])
   .plant-doctor__symptom-copy {
   opacity: 0.6;
-}
-
-.plant-doctor__result {
-  display: grid;
-  gap: var(--space-md);
-}
-
-.plant-doctor__result[hidden] {
-  display: none;
-}
-
-.plant-doctor__diagnosis {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-size: 1.0625rem;
-  line-height: var(--line-height-normal);
-}
-
-.plant-doctor__diagnosis h4 {
-  font-size: 1.125rem;
-}
-
-.plant-doctor__diagnosis h5 {
-  font-size: var(--font-size-body);
 }
 
 .plant-doctor__related {
@@ -1627,39 +1515,6 @@ html.js .site-header__theme-toggle {
   color: var(--color-link);
   font-size: 1.5rem;
   font-weight: 700;
-}
-
-.plant-doctor__related-content {
-  display: grid;
-  gap: var(--space-sm);
-  padding-top: var(--space-sm);
-}
-
-.plant-doctor__related-content section {
-  display: grid;
-  gap: var(--space-2xs);
-}
-
-.plant-doctor__related-content h4,
-.plant-doctor__related-content h5,
-.plant-doctor__related-content p,
-.plant-doctor__related-content ul,
-.plant-doctor__related-content ol {
-  margin-block: 0;
-}
-
-.plant-doctor__related-content ol,
-.plant-doctor__related-content ul {
-  padding-left: var(--space-lg);
-}
-
-.plant-doctor__recommendations {
-  display: grid;
-  gap: var(--space-sm);
-}
-
-.plant-doctor__recommendations h4 {
-  margin: 0;
 }
 
 .plant-doctor__shop-visit {
@@ -1862,19 +1717,6 @@ html.js .site-header__theme-toggle {
   color: var(--color-text-inverse);
 }
 
-.care-cards {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-md);
-}
-
-@media (min-width: 48em) {
-  .care-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-lg);
-  }
-}
-
 .care-card {
   display: flex;
   flex-direction: column;
@@ -1883,24 +1725,6 @@ html.js .site-header__theme-toggle {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background-color: var(--color-surface);
-}
-
-.care-card__category {
-  color: var(--color-link);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.care-card__title {
-  margin: 0;
-  font-size: var(--font-size-h3);
-}
-
-.care-card__summary {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
 }
 
 .care-card__meta {
@@ -1937,11 +1761,6 @@ html.js .site-header__theme-toggle {
   display: grid;
   gap: var(--space-2xs);
   text-align: left;
-}
-
-.care-guide__actions {
-  margin-top: auto;
-  padding-top: var(--space-xs);
 }
 
 .product-card.is-highlighted {
@@ -2147,13 +1966,6 @@ html.js .site-header__theme-toggle {
   min-width: 0;
 }
 
-.site-footer__newsletter-content {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-sm);
-  min-width: 0;
-}
-
 .site-footer__newsletter-copy {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -2175,64 +1987,6 @@ html.js .site-header__theme-toggle {
   color: var(--color-text-inverse-muted);
 }
 
-.site-footer__newsletter-notice {
-  font-size: var(--font-size-xs);
-}
-
-.site-footer__newsletter-signup {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2xs);
-  min-width: 0;
-}
-
-.site-footer__newsletter-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-xs);
-  min-width: 0;
-}
-
-.site-footer__newsletter-field {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--space-xs);
-  min-width: 0;
-}
-
-.site-footer__newsletter-email {
-  display: grid;
-  flex: 1 1 0;
-  gap: var(--space-2xs);
-  min-width: 0;
-}
-
-.site-footer__newsletter-email input {
-  width: 100%;
-  min-width: 0;
-}
-
-.site-footer__newsletter-consent {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-xs);
-  color: var(--color-text-inverse-muted);
-  font-size: var(--font-size-xs);
-}
-
-.site-footer__newsletter-consent input {
-  flex: 0 0 auto;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin: 0.125rem 0 0;
-  accent-color: var(--color-primary);
-}
-
-.site-footer__newsletter-status {
-  margin: 0;
-  color: var(--color-text-inverse-strong);
-}
-
 .site-footer__inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -2249,9 +2003,9 @@ html.js .site-header__theme-toggle {
 @media (min-width: 80em) {
   .site-footer__inner {
     grid-template-columns:
-      minmax(0, 1.1fr)
-      minmax(0, 0.65fr)
-      minmax(16rem, 1.1fr)
+      minmax(0, 1.05fr)
+      minmax(0, 0.5fr)
+      minmax(18rem, 1.1fr)
       minmax(0, 1.45fr);
     gap: var(--space-lg);
   }

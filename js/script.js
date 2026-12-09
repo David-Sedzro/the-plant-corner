@@ -56,6 +56,20 @@ document.querySelectorAll(".newsletter-form").forEach((newsletterForm) => {
     return;
   }
 
+  const newsletterConsentInput = newsletterForm.querySelector(
+    'input[name="consent"]',
+  );
+
+  const validateNewsletterConsent = () => {
+    newsletterConsentInput?.setCustomValidity(
+      newsletterConsentInput.checked
+        ? ""
+        : "Tick the box to agree to receive emails from Ama's Plant Corner.",
+    );
+  };
+
+  validateNewsletterConsent();
+
   const validateNewsletterEmail = () => {
     const email = newsletterEmailInput.value.trim();
     const isValidDomain = newsletterEmailPattern.test(email);
@@ -70,6 +84,7 @@ document.querySelectorAll(".newsletter-form").forEach((newsletterForm) => {
   newsletterForm.addEventListener("submit", (event) => {
     event.preventDefault();
     validateNewsletterEmail();
+    validateNewsletterConsent();
 
     if (!newsletterForm.reportValidity()) {
       return;
@@ -87,6 +102,7 @@ document.querySelectorAll(".newsletter-form").forEach((newsletterForm) => {
 
   newsletterForm.addEventListener("input", () => {
     validateNewsletterEmail();
+    validateNewsletterConsent();
 
     if (newsletterStatus) {
       newsletterStatus.hidden = true;

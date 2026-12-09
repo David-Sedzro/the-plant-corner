@@ -1,35 +1,6 @@
 <footer id="footer" class="site-footer">
   <div class="container site-footer__inner">
     <div>
-      <div class="site-footer__newsletter">
-        <h2 class="site-footer__heading">Get plant notes</h2>
-        <p class="site-footer__newsletter-copy">
-          Sign up for plant-care tips and shop updates.
-        </p>
-        <form
-          class="newsletter-form newsletter-form--footer"
-          aria-label="Footer newsletter signup"
-        >
-          <label class="newsletter-form__label" for="newsletter-footer-email">
-            Email address
-          </label>
-          <div class="newsletter-form__controls">
-            <input
-              class="newsletter-form__input"
-              id="newsletter-footer-email"
-              name="email"
-              type="email"
-              autocomplete="email"
-              placeholder="you@example.com"
-              required
-            />
-            <button class="newsletter-form__button" type="submit">
-              Subscribe
-            </button>
-          </div>
-          <p class="newsletter-form__status" role="status" hidden></p>
-        </form>
-      </div>
       <a class="site-footer__brand" href="index.html">
         <span class="brand-lockup">
           <svg class="brand-mark" aria-hidden="true" viewBox="0 0 24 24">
@@ -128,6 +99,48 @@
         rel="noopener noreferrer"
         >Get directions</a
       >
+    </div>
+
+    <div class="site-footer__newsletter">
+      <h2 class="site-footer__heading">Stay In Touch</h2>
+      <p class="site-footer__newsletter-copy">
+        Get exclusive offers, plant-care tips and new product updates.
+      </p>
+      <form
+        class="newsletter-form newsletter-form--footer"
+        aria-label="Footer newsletter signup"
+      >
+        <label class="newsletter-form__label" for="newsletter-footer-email">
+          Email address
+        </label>
+        <div class="newsletter-form__controls">
+          <input
+            class="newsletter-form__input"
+            id="newsletter-footer-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            required
+          />
+          <button class="newsletter-form__button" type="submit">
+            Subscribe
+          </button>
+        </div>
+        <div class="newsletter-form__consent">
+          <input
+            id="newsletter-footer-consent"
+            name="consent"
+            type="checkbox"
+            required
+          />
+          <label for="newsletter-footer-consent">
+            I agree to receive offers, plant-care tips and product updates by
+            email. I can unsubscribe at any time.
+          </label>
+        </div>
+        <p class="newsletter-form__status" role="status" hidden></p>
+      </form>
     </div>
   </div>
 
