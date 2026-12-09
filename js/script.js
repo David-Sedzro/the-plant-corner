@@ -30,11 +30,18 @@ async function submitToWeb3Forms(form) {
       Accept: "application/json",
     },
   });
-  const result = await response.json();
-
-  if (!response.ok || !result.success) {
+  let result;
+  try {
+    result = await response.json();
+  } catch {
     throw new Error(
-      result.message || `Web3Forms request failed (${response.status}).`,
+      `Web3Forms returned a non-JSON response (${response.status}).`,
+    );
+  }
+
+  if (!response.ok || !result?.success) {
+    throw new Error(
+      result?.message || `Web3Forms request failed (${response.status}).`,
     );
   }
 }
@@ -46,16 +53,17 @@ function handleFormSubmission(form, status, successMessage, beforeSubmit) {
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (isSubmitting) {
-      return;
-    }
-
-    beforeSubmit?.();
 
     if (!status) {
       console.error("Form status message is missing.");
       return;
     }
+
+    if (isSubmitting) {
+      return;
+    }
+
+    beforeSubmit?.();
 
     if (!form.reportValidity()) {
       return;
@@ -65,7 +73,7 @@ function handleFormSubmission(form, status, successMessage, beforeSubmit) {
     if (submitButton) {
       submitButton.disabled = true;
       submitButton.setAttribute("aria-busy", "true");
-      submitButton.textContent = "Sending...";
+      submitButton.textContent = "Sending…";
     }
     status.textContent = "Sending your details...";
     status.hidden = false;
@@ -77,7 +85,7 @@ function handleFormSubmission(form, status, successMessage, beforeSubmit) {
     } catch (error) {
       console.error("Form submission failed:", error);
       status.textContent =
-        "We couldn't send your details. Please try again in a moment.";
+        "We couldn't send your details. Please try again in a moment or call Ama on 0244 000 000.";
     } finally {
       isSubmitting = false;
       status.hidden = false;
