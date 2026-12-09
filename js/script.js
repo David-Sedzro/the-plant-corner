@@ -22,22 +22,87 @@ if (carouselToggle && hero) {
 
 const contactForm = document.querySelector(".contact-form");
 
-if (contactForm) {
-  const contactFormStatus = contactForm.querySelector(".contact-form__status");
+async function submitToWeb3Forms(form) {
+  const response = await fetch(form.action, {
+    method: "POST",
+    body: new FormData(form),
+    headers: {
+      Accept: "application/json",
+    },
+  });
+  const result = await response.json();
 
-  // Keep this demo form local while providing visible submission feedback.
-  contactForm.addEventListener("submit", (event) => {
+  if (!response.ok || !result.success) {
+    throw new Error(
+      result.message || `Web3Forms request failed (${response.status}).`,
+    );
+  }
+}
+
+function handleFormSubmission(form, status, successMessage, beforeSubmit) {
+  const submitButton = form.querySelector('button[type="submit"]');
+  const initialButtonText = submitButton?.textContent;
+  let isSubmitting = false;
+
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
-
-    if (!contactFormStatus) {
-      console.error("Contact form status message is missing.");
+    if (isSubmitting) {
       return;
     }
 
-    contactFormStatus.textContent =
-      "Demo: Thanks! Your message passed validation successfully. Ama would get back to you as soon as possible.";
-    contactFormStatus.hidden = false;
+    beforeSubmit?.();
+
+    if (!status) {
+      console.error("Form status message is missing.");
+      return;
+    }
+
+    if (!form.reportValidity()) {
+      return;
+    }
+
+    isSubmitting = true;
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.setAttribute("aria-busy", "true");
+      submitButton.textContent = "Sending...";
+    }
+    status.textContent = "Sending your details...";
+    status.hidden = false;
+
+    try {
+      await submitToWeb3Forms(form);
+      form.reset();
+      status.textContent = successMessage;
+    } catch (error) {
+      console.error("Form submission failed:", error);
+      status.textContent =
+        "We couldn't send your details. Please try again in a moment.";
+    } finally {
+      isSubmitting = false;
+      status.hidden = false;
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.removeAttribute("aria-busy");
+        submitButton.textContent = initialButtonText;
+      }
+    }
   });
+
+  form.addEventListener("input", () => {
+    if (status) {
+      status.hidden = true;
+      status.textContent = "";
+    }
+  });
+}
+
+if (contactForm) {
+  handleFormSubmission(
+    contactForm,
+    contactForm.querySelector(".contact-form__status"),
+    "Thanks! Your message has been sent to Ama.",
+  );
 }
 
 const newsletterEmailPattern =
@@ -81,32 +146,18 @@ document.querySelectorAll(".newsletter-form").forEach((newsletterForm) => {
     );
   };
 
-  newsletterForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    validateNewsletterEmail();
-    validateNewsletterConsent();
-
-    if (!newsletterForm.reportValidity()) {
-      return;
-    }
-
-    if (!newsletterStatus) {
-      console.error("Newsletter form status message is missing.");
-      return;
-    }
-
-    newsletterStatus.textContent =
-      "Thanks for your interest! This demo doesn't send or store your email yet.";
-    newsletterStatus.hidden = false;
-  });
+  handleFormSubmission(
+    newsletterForm,
+    newsletterStatus,
+    "Thanks! Your newsletter sign-up request has been sent.",
+    () => {
+      validateNewsletterEmail();
+      validateNewsletterConsent();
+    },
+  );
 
   newsletterForm.addEventListener("input", () => {
     validateNewsletterEmail();
     validateNewsletterConsent();
-
-    if (newsletterStatus) {
-      newsletterStatus.hidden = true;
-      newsletterStatus.textContent = "";
-    }
   });
 });

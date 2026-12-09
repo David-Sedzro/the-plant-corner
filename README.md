@@ -31,7 +31,7 @@ Before configuring any tooling, we agreed on which codebase to build on, we comp
 
 1. **Separation of concerns in CSS:** Styling is split into four focused files instead of one large stylesheet — `css/tokens.css` holds design tokens (`--color-primary`, `--space-2xl`, `--focus-ring-width`), `css/layout.css` defines shared page layout primitives (`.container`, `.section`, `.section--alt`), `css/components.css` styles reusable UI classes (such as `.site-header`, `.btn`, and product cards), and `css/styles.css` imports those three layers and sets base reset and typography rules.
 2. **Shared styling across four HTML pages:** The site is organised into `index.html`, `shop.html`, `product-details.html`, and `care-tips.html`. They share the same header and footer patterns, design tokens, and component classes. This maps cleanly to Vite's multi-page configuration without restructuring files.
-3. **Separated JavaScript responsibilities:** `js/theme.js` handles the saved/system color theme and theme toggle. `js/script.js` handles the homepage hero pause control and demo contact-form response. The mobile navigation uses native `<details>` markup and does not require JavaScript.
+3. **Separated JavaScript responsibilities:** `js/theme.js` handles the saved/system color theme and theme toggle. `js/script.js` handles the homepage hero pause control and submits the contact and footer newsletter forms to Web3Forms, with validation and status feedback. The mobile navigation uses native `<details>` markup and does not require JavaScript.
 4. **Maintainability for a team:** When one developer updates a colour token in `css/tokens.css` and another updates a component in `css/components.css` or a script in `js/`, they work in separate files. A new developer can locate where any style or script belongs without guessing.
 
 The tooling itself was set up on `feature/setup-dev-tooling` (PR #1) and reviewed before merging into `develop`, so both team members verified the configuration before building on top of it.
@@ -59,7 +59,7 @@ amas-plant-corner/
 ├── images/                           # Site images (about, category, hero, products)
 ├── js/
 │   ├── theme.js                      # Dark mode — reads/writes localStorage, sets data-theme
-│   └── script.js                     # Hero pause control and demo contact-form response
+│   └── script.js                     # Hero pause control and Web3Forms submissions
 ├── node_modules/                     # Installed npm packages (gitignored)
 ├── .gitignore
 ├── .prettierignore
