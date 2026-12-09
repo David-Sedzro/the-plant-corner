@@ -1,0 +1,111 @@
+.site-footer__newsletter {
+  min-width: 0;
+}
+
+.site-footer__newsletter-copy {
+  margin-bottom: var(--space-sm);
+  color: var(--color-text-inverse-muted);
+}
+
+.newsletter-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.newsletter-form__label {
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+.newsletter-form__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.newsletter-form__input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch-target-min);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.newsletter-form__consent {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  font-size: var(--font-size-small);
+}
+
+.newsletter-form__consent input {
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.125rem 0 0;
+  accent-color: var(--color-secondary);
+}
+
+.newsletter-form--footer .newsletter-form__consent {
+  color: var(--color-text-inverse-muted);
+}
+
+.newsletter-form__input:focus-visible,
+.newsletter-form__consent input:focus-visible,
+.newsletter-form__button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.newsletter-form__button {
+  flex: 0 0 auto;
+  min-height: var(--touch-target-min);
+  padding: var(--space-xs) var(--space-md);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.newsletter-form__button:hover {
+  background-color: var(--color-primary-dark);
+}
+
+.newsletter-form--footer .newsletter-form__button {
+  background-color: var(--color-secondary);
+  color: var(--color-primary-dark);
+}
+
+.newsletter-form--footer .newsletter-form__button:hover {
+  background-color: var(--color-text-inverse);
+}
+
+.newsletter-form--footer .newsletter-form__input:focus-visible,
+.newsletter-form--footer .newsletter-form__consent input:focus-visible,
+.newsletter-form--footer .newsletter-form__button:focus-visible {
+  outline-color: var(--color-secondary);
+}
+
+.newsletter-form__status {
+  margin-top: var(--space-xs);
+  color: var(--color-text-inverse-muted);
+  font-size: var(--font-size-small);
+}
+
+/* Small screens: input and button each take the full width.
+   Wider screens: the button sits beside the input. */
+@media (min-width: 34em) {
+  .newsletter-form__controls {
+    flex-direction: row;
+  }
+}
