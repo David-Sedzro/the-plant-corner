@@ -1,5 +1,5 @@
 import quizData from "./data/plant-quiz.json";
-import { products } from "./data/product-catalog.js";
+import { formatPrice, products } from "./data/product-catalog.js";
 import { calculateRecommendations } from "./plant-recommendations.js";
 
 const quizRoot = document.querySelector("#plant-quiz");
@@ -186,7 +186,11 @@ function makePlantCard(plant) {
     makeElement("p", "plant-result__eyebrow", "Your closest match"),
   );
   const name = makeElement("h3", "plant-result__name", plant.name);
-  const price = makeElement("p", "plant-result__price", `GH₵ ${plant.price}`);
+  const price = makeElement(
+    "p",
+    "plant-result__price",
+    formatPrice(plant.price),
+  );
   const summary = makeElement(
     "p",
     "plant-result__summary",

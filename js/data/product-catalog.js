@@ -1,12 +1,5 @@
 import catalog from "./products.json";
 
-const diagnosisProductIds = {
-  "snake-plant": "indoor",
-  "money-tree": "outdoor",
-  "pots-planters": "pots",
-  "potting-soil": "soil",
-};
-
 function getImageUrl(path) {
   return `${import.meta.env.BASE_URL}${path.replace(/^\/+/, "")}`;
 }
@@ -21,8 +14,7 @@ export const products = catalog.products.map((product) => ({
 }));
 
 export function getProductById(id) {
-  const catalogueId = diagnosisProductIds[id] ?? id;
-  const product = products.find((item) => item.id === catalogueId);
+  const product = products.find((item) => item.id === id);
 
   if (!product) {
     return null;
