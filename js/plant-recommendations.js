@@ -25,7 +25,9 @@ export function calculateRecommendations(quiz, answers, cataloguePlants) {
         ...product,
         ...profile,
         score,
-        matchPercent: Math.round((score / maximumScore) * 100),
+        matchPercent: maximumScore
+          ? Math.round((score / maximumScore) * 100)
+          : 0,
         reasons,
       };
     })
