@@ -1,4 +1,4 @@
-import { findById } from "../data/product-catalog";
+import { findById } from "./product-catalog";
 import type { Plant } from "../types/catalogue";
 import type {
   Answers,

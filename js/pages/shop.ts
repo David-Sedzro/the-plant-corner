@@ -8,7 +8,7 @@ import {
   priceLabel,
   productFacts,
   startingPrice,
-} from "../data/product-catalog";
+} from "../lib/product-catalog";
 import { products } from "../data/products";
 import { createTextElement, findElement } from "../lib/page-elements";
 import type { CategoryId, Product } from "../types/catalogue";

@@ -1,4 +1,4 @@
-import { categories, products } from "./products";
+import { categories, products } from "../data/products";
 import type {
   CategoryId,
   GhanaSeason,

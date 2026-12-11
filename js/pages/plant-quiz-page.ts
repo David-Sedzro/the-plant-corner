@@ -1,5 +1,5 @@
 import { plantQuiz } from "../data/plant-quiz-data";
-import { formatPrice, imageUrl } from "../data/product-catalog";
+import { formatPrice, imageUrl } from "../lib/product-catalog";
 import { products } from "../data/products";
 import { createTextElement, findElement } from "../lib/page-elements";
 import {

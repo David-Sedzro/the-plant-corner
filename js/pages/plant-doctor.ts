@@ -1,5 +1,5 @@
 import { plantCare } from "../data/plant-care-data";
-import { findProduct, imageUrl, priceLabel } from "../data/product-catalog";
+import { findProduct, imageUrl, priceLabel } from "../lib/product-catalog";
 import { findElement } from "../lib/page-elements";
 import type {
   Cause,
