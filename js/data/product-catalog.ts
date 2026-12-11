@@ -1,5 +1,6 @@
 import { categories, products as catalogue } from "./products";
 import type {
+  CategoryId,
   GhanaSeason,
   OneOff,
   Placement,
@@ -10,6 +11,23 @@ import type {
 } from "../types/catalogue";
 
 export { categories };
+
+/** Finds the item with this id in any list of items that have one. */
+export function findById<T extends { readonly id: string }>(
+  items: readonly T[],
+  id: string,
+): T | undefined {
+  return items.find((item) => item.id === id);
+}
+
+/** Looks a product up by an id from outside the code, such as a URL. */
+export function findProduct(id: string): Product | undefined {
+  return findById(catalogue, id);
+}
+
+export function categoryName(id: CategoryId): string {
+  return findById(categories, id)?.name ?? id;
+}
 
 /** Adds the site's base URL, so image paths also work on GitHub Pages. */
 export function imageUrl(path: string): string {
@@ -25,6 +43,14 @@ export function startingPrice(product: Product): number {
   return product.category === "houseplants"
     ? product.cedis
     : lowestPrice(product.pricing);
+}
+
+/** The price as a customer reads it: "From …" when it comes in sizes. */
+export function priceLabel(product: Product): string {
+  const price = formatPrice(startingPrice(product));
+  const comesInSizes =
+    product.category !== "houseplants" && product.pricing.kind === "by-size";
+  return comesInSizes ? `From ${price}` : price;
 }
 
 function lowestPrice(pricing: Pricing): number {
@@ -79,39 +105,31 @@ function placementText(placement: readonly Placement[]): string {
     : "Outdoor spaces such as balconies, verandas and gardens.";
 }
 
-// ── TEMPORARY: the shape the pages still written in JavaScript read ─────
-// products.js, plant-quiz.js and pages/plant-doctor.js were built on the old
-// products.json fields. This view keeps them working while each one is
-// converted to read `Product` directly; it is deleted, together with
-// products.json, once the last of them is converted.
+/** One line of the details list on a product page. */
+export type Fact = { readonly label: string; readonly value: string };
 
-type LegacyFact = { readonly label: string; readonly value: string };
+export function detailsHeading(product: Product): string {
+  return product.category === "houseplants"
+    ? "Care and suitability"
+    : "Product information";
+}
 
-type LegacyProduct = {
-  readonly id: Product["id"];
-  readonly shopId: Product["id"];
-  readonly category: Product["category"];
-  readonly displayCategory: string;
-  readonly name: string;
-  readonly price: number;
-  readonly image: string;
-  readonly detailImage: string | undefined;
-  readonly imageAlt: string;
-  readonly shopDescription: string;
-  readonly description: string;
-  readonly detailsHeading: string;
-  readonly facts: readonly LegacyFact[];
-};
-
-function legacyFacts(product: Product): readonly LegacyFact[] {
-  const availability: LegacyFact = {
+/** The details list for a product, built from its availability, price and care. */
+export function productFacts(product: Product): readonly Fact[] {
+  const availability: Fact = {
     label: "Availability",
     value: availabilityText(product.availability),
   };
 
-  if (product.category !== "houseplants") return [availability];
+  if (product.category !== "houseplants") {
+    if (product.pricing.kind === "single") return [availability];
+    const sizes = product.pricing.sizes
+      .map((size) => `${size.label}: ${formatPrice(size.cedis)}`)
+      .join(", ");
+    return [availability, { label: "Sizes", value: sizes }];
+  }
 
-  const suitableFor: LegacyFact = {
+  const suitableFor: Fact = {
     label: "Suitable for",
     value: placementText(product.placement),
   };
@@ -142,14 +160,34 @@ function legacyFacts(product: Product): readonly LegacyFact[] {
   }
 }
 
+// ── TEMPORARY: the shape the pages still written in JavaScript read ─────
+// plant-quiz.js and pages/plant-doctor.js were built on the old
+// products.json fields. This view keeps them working while each one is
+// converted to read `Product` directly; it is deleted, together with
+// products.json, once the last of them is converted.
+
+type LegacyProduct = {
+  readonly id: Product["id"];
+  readonly shopId: Product["id"];
+  readonly category: Product["category"];
+  readonly displayCategory: string;
+  readonly name: string;
+  readonly price: number;
+  readonly image: string;
+  readonly detailImage: string | undefined;
+  readonly imageAlt: string;
+  readonly shopDescription: string;
+  readonly description: string;
+  readonly detailsHeading: string;
+  readonly facts: readonly Fact[];
+};
+
 function toLegacy(product: Product): LegacyProduct {
   return {
     id: product.id,
     shopId: product.id,
     category: product.category,
-    displayCategory:
-      categories.find((category) => category.id === product.category)?.name ??
-      product.category,
+    displayCategory: categoryName(product.category),
     name: product.name,
     price: startingPrice(product),
     image: imageUrl(product.photo.src),
@@ -159,11 +197,8 @@ function toLegacy(product: Product): LegacyProduct {
     imageAlt: product.photo.alt,
     shopDescription: product.summary,
     description: product.description,
-    detailsHeading:
-      product.category === "houseplants"
-        ? "Care and suitability"
-        : "Product information",
-    facts: legacyFacts(product),
+    detailsHeading: detailsHeading(product),
+    facts: productFacts(product),
   };
 }
 
@@ -172,7 +207,7 @@ export const products: readonly LegacyProduct[] = catalogue.map(toLegacy);
 export function getProductById(
   id: string,
 ): (LegacyProduct & { readonly detailsUrl: string }) | null {
-  const product = products.find((item) => item.id === id);
+  const product = findById(products, id);
   if (!product) return null;
   return { ...product, detailsUrl: `product-details.html#${product.id}` };
 }
