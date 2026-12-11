@@ -10,28 +10,8 @@ import {
   startingPrice,
 } from "../data/product-catalog";
 import { products } from "../data/products";
+import { createTextElement, findElement } from "../lib/page-elements";
 import type { CategoryId, Product } from "../types/catalogue";
-
-// Build text nodes with textContent so catalogue content is treated as plain text.
-function createTextElement<K extends keyof HTMLElementTagNameMap>(
-  tagName: K,
-  className: string,
-  text: string,
-): HTMLElementTagNameMap[K] {
-  const element = document.createElement(tagName);
-  element.className = className;
-  element.textContent = text;
-  return element;
-}
-
-/** Finds an element and checks it is the kind the code expects, instead of assuming. */
-function findElement<T extends Element>(
-  selector: string,
-  type: { new (): T },
-): T | null {
-  const element = document.querySelector(selector);
-  return element instanceof type ? element : null;
-}
 
 function createProductCard(product: Product): HTMLElement {
   const card = document.createElement("article");
