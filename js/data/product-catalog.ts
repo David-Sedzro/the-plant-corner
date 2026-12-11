@@ -1,4 +1,4 @@
-import { categories, products as catalogue } from "./products";
+import { categories, products } from "./products";
 import type {
   CategoryId,
   GhanaSeason,
@@ -22,7 +22,7 @@ export function findById<T extends { readonly id: string }>(
 
 /** Looks a product up by an id from outside the code, such as a URL. */
 export function findProduct(id: string): Product | undefined {
-  return findById(catalogue, id);
+  return findById(products, id);
 }
 
 export function categoryName(id: CategoryId): string {
@@ -158,56 +158,4 @@ export function productFacts(product: Product): readonly Fact[] {
       return unhandled;
     }
   }
-}
-
-// ── TEMPORARY: the shape the pages still written in JavaScript read ─────
-// plant-quiz.js and pages/plant-doctor.js were built on the old
-// products.json fields. This view keeps them working while each one is
-// converted to read `Product` directly; it is deleted, together with
-// products.json, once the last of them is converted.
-
-type LegacyProduct = {
-  readonly id: Product["id"];
-  readonly shopId: Product["id"];
-  readonly category: Product["category"];
-  readonly displayCategory: string;
-  readonly name: string;
-  readonly price: number;
-  readonly image: string;
-  readonly detailImage: string | undefined;
-  readonly imageAlt: string;
-  readonly shopDescription: string;
-  readonly description: string;
-  readonly detailsHeading: string;
-  readonly facts: readonly Fact[];
-};
-
-function toLegacy(product: Product): LegacyProduct {
-  return {
-    id: product.id,
-    shopId: product.id,
-    category: product.category,
-    displayCategory: categoryName(product.category),
-    name: product.name,
-    price: startingPrice(product),
-    image: imageUrl(product.photo.src),
-    detailImage: product.detailPhoto
-      ? imageUrl(product.detailPhoto.src)
-      : undefined,
-    imageAlt: product.photo.alt,
-    shopDescription: product.summary,
-    description: product.description,
-    detailsHeading: detailsHeading(product),
-    facts: productFacts(product),
-  };
-}
-
-export const products: readonly LegacyProduct[] = catalogue.map(toLegacy);
-
-export function getProductById(
-  id: string,
-): (LegacyProduct & { readonly detailsUrl: string }) | null {
-  const product = findById(products, id);
-  if (!product) return null;
-  return { ...product, detailsUrl: `product-details.html#${product.id}` };
 }
