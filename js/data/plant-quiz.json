@@ -140,7 +140,7 @@
   ],
   "plants": [
     {
-      "catalogueId": "indoor",
+      "catalogueId": "snake-plant",
       "difficulty": "Beginner-friendly",
       "sunlight": "Bright, indirect light is ideal; it tolerates lower light. Avoid prolonged harsh direct sun.",
       "watering": "Let the potting mix dry out completely before watering again. Water less often in low light or cool weather.",
@@ -187,7 +187,7 @@
       }
     },
     {
-      "catalogueId": "outdoor",
+      "catalogueId": "money-tree",
       "difficulty": "Care details vary",
       "sunlight": "The product notes advise matching the plant to available sun, shade, and shelter; confirm the exact variety’s needs with Ama.",
       "watering": "Check the soil regularly and water when the top 2–3 cm feels dry; frequency varies with heat, rain, and the plant.",

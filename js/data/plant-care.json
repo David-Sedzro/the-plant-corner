@@ -549,11 +549,11 @@
       ],
       "products": [
         {
-          "id": "pots",
+          "id": "pots-planters",
           "reason": "Stops soggy roots. Drainage holes let extra water out."
         },
         {
-          "id": "soil",
+          "id": "potting-soil",
           "reason": "Stops root rot. Loose soil dries out faster."
         }
       ]
@@ -572,7 +572,7 @@
       ],
       "products": [
         {
-          "id": "soil",
+          "id": "potting-soil",
           "reason": "Stops dry, thirsty roots. Holds water longer."
         }
       ]
@@ -591,7 +591,7 @@
       ],
       "products": [
         {
-          "id": "indoor",
+          "id": "snake-plant",
           "reason": "No bright spot? This plant grows well in low light."
         }
       ]
@@ -610,7 +610,7 @@
       ],
       "products": [
         {
-          "id": "soil",
+          "id": "potting-soil",
           "reason": "Fixes yellow leaves from hunger. Full of fresh food."
         }
       ]
@@ -653,7 +653,7 @@
       ],
       "products": [
         {
-          "id": "soil",
+          "id": "potting-soil",
           "reason": "Fixes brown tips. Replaces salty old soil."
         }
       ]
@@ -672,7 +672,7 @@
       ],
       "products": [
         {
-          "id": "soil",
+          "id": "potting-soil",
           "reason": "Fixes burnt roots. Replaces soil with too much fertiliser."
         }
       ]
@@ -716,11 +716,11 @@
       ],
       "products": [
         {
-          "id": "pots",
+          "id": "pots-planters",
           "reason": "Fixes crowded roots. More room to grow."
         },
         {
-          "id": "soil",
+          "id": "potting-soil",
           "reason": "Fresh food for your plant in its new pot."
         }
       ]
@@ -736,11 +736,11 @@
       "prevention": ["Only go up one pot size at a time"],
       "products": [
         {
-          "id": "pots",
+          "id": "pots-planters",
           "reason": "Stops wet soil sitting around the roots. Right-sized pots."
         },
         {
-          "id": "soil",
+          "id": "potting-soil",
           "reason": "Stops soggy roots. Drains fast."
         }
       ]
@@ -784,7 +784,7 @@
       "prevention": ["Don't keep the soil wet all the time"],
       "products": [
         {
-          "id": "soil",
+          "id": "potting-soil",
           "reason": "Gets rid of gnats. Dries fast so they can't breed."
         }
       ]

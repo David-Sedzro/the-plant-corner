@@ -3,7 +3,7 @@ import {
   formatPrice,
   getProductById,
   products,
-} from "./data/product-catalog.js";
+} from "./data/product-catalog";
 
 // Build text nodes with textContent so catalog content is treated as plain text.
 function createTextElement(tagName, className, text) {

@@ -1,5 +1,5 @@
 import quizData from "./data/plant-quiz.json";
-import { formatPrice, products } from "./data/product-catalog.js";
+import { formatPrice, products } from "./data/product-catalog";
 import { calculateRecommendations } from "./plant-recommendations.js";
 
 const quizRoot = document.querySelector("#plant-quiz");

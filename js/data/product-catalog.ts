@@ -1,0 +1,178 @@
+import { categories, products as catalogue } from "./products";
+import type {
+  GhanaSeason,
+  OneOff,
+  Placement,
+  Pricing,
+  Product,
+  Regular,
+  Seasonal,
+} from "../types/catalogue";
+
+export { categories };
+
+/** Adds the site's base URL, so image paths also work on GitHub Pages. */
+export function imageUrl(path: string): string {
+  return `${import.meta.env.BASE_URL}${path.replace(/^\/+/, "")}`;
+}
+
+export function formatPrice(cedis: number): string {
+  return `GH₵ ${cedis}`;
+}
+
+/** The lowest price a customer can pay for this product. */
+export function startingPrice(product: Product): number {
+  return product.category === "houseplants"
+    ? product.cedis
+    : lowestPrice(product.pricing);
+}
+
+function lowestPrice(pricing: Pricing): number {
+  switch (pricing.kind) {
+    case "single":
+      return pricing.cedis;
+    case "by-size":
+      return Math.min(...pricing.sizes.map((size) => size.cedis));
+    default: {
+      const unhandled: never = pricing;
+      return unhandled;
+    }
+  }
+}
+
+const seasonNames: Record<GhanaSeason, string> = {
+  "dry-season": "dry season",
+  "rainy-season": "rainy season",
+};
+
+function availabilityText(availability: Regular | Seasonal | OneOff): string {
+  switch (availability.kind) {
+    case "regular":
+      return availability.inStockThisWeek
+        ? "In stock this week."
+        : "Out of stock this week. Ama restocks it regularly.";
+    case "seasonal": {
+      const seasons = availability.seasons
+        .map((season) => seasonNames[season])
+        .join(" and ");
+      return availability.inStockThisWeek
+        ? `In stock this week. Available in the ${seasons}.`
+        : `Out of stock this week. Available in the ${seasons}.`;
+    }
+    case "one-off":
+      return availability.sold
+        ? "Sold. This was a one-of-a-kind piece."
+        : "One of a kind: there is only one.";
+    default: {
+      const unhandled: never = availability;
+      return unhandled;
+    }
+  }
+}
+
+function placementText(placement: readonly Placement[]): string {
+  const indoor = placement.includes("indoor");
+  const outdoor = placement.includes("outdoor");
+  if (indoor && outdoor) return "Indoor and outdoor spaces.";
+  return indoor
+    ? "Indoor spaces."
+    : "Outdoor spaces such as balconies, verandas and gardens.";
+}
+
+// ── TEMPORARY: the shape the pages still written in JavaScript read ─────
+// products.js, plant-quiz.js and pages/plant-doctor.js were built on the old
+// products.json fields. This view keeps them working while each one is
+// converted to read `Product` directly; it is deleted, together with
+// products.json, once the last of them is converted.
+
+type LegacyFact = { readonly label: string; readonly value: string };
+
+type LegacyProduct = {
+  readonly id: Product["id"];
+  readonly shopId: Product["id"];
+  readonly category: Product["category"];
+  readonly displayCategory: string;
+  readonly name: string;
+  readonly price: number;
+  readonly image: string;
+  readonly detailImage: string | undefined;
+  readonly imageAlt: string;
+  readonly shopDescription: string;
+  readonly description: string;
+  readonly detailsHeading: string;
+  readonly facts: readonly LegacyFact[];
+};
+
+function legacyFacts(product: Product): readonly LegacyFact[] {
+  const availability: LegacyFact = {
+    label: "Availability",
+    value: availabilityText(product.availability),
+  };
+
+  if (product.category !== "houseplants") return [availability];
+
+  const suitableFor: LegacyFact = {
+    label: "Suitable for",
+    value: placementText(product.placement),
+  };
+
+  switch (product.care.level) {
+    case "easy":
+      return [
+        availability,
+        suitableFor,
+        { label: "Care", value: product.care.note },
+      ];
+    case "particular":
+      return [
+        availability,
+        suitableFor,
+        { label: "Watering", value: product.care.watering },
+        { label: "Sunlight", value: product.care.light },
+        { label: "Soil", value: product.care.soil },
+        {
+          label: "Care recommendation",
+          value: product.care.warnings.join(" "),
+        },
+      ];
+    default: {
+      const unhandled: never = product.care;
+      return unhandled;
+    }
+  }
+}
+
+function toLegacy(product: Product): LegacyProduct {
+  return {
+    id: product.id,
+    shopId: product.id,
+    category: product.category,
+    displayCategory:
+      categories.find((category) => category.id === product.category)?.name ??
+      product.category,
+    name: product.name,
+    price: startingPrice(product),
+    image: imageUrl(product.photo.src),
+    detailImage: product.detailPhoto
+      ? imageUrl(product.detailPhoto.src)
+      : undefined,
+    imageAlt: product.photo.alt,
+    shopDescription: product.summary,
+    description: product.description,
+    detailsHeading:
+      product.category === "houseplants"
+        ? "Care and suitability"
+        : "Product information",
+    facts: legacyFacts(product),
+  };
+}
+
+export const products: readonly LegacyProduct[] = catalogue.map(toLegacy);
+
+export function getProductById(
+  id: string,
+): (LegacyProduct & { readonly detailsUrl: string }) | null {
+  const product = products.find((item) => item.id === id);
+  if (!product) return null;
+  return { ...product, detailsUrl: `product-details.html#${product.id}` };
+}
