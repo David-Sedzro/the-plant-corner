@@ -1,6 +1,7 @@
 import { plantQuiz as quizData } from "./data/plant-quiz-data";
-import { formatPrice, products } from "./data/product-catalog";
-import { calculateRecommendations } from "./plant-recommendations.js";
+import { formatPrice, imageUrl } from "./data/product-catalog";
+import { products } from "./data/products";
+import { calculateRecommendations } from "./lib/plant-recommendations";
 
 const quizRoot = document.querySelector("#plant-quiz");
 const questionTotal = quizData.questions.length;
@@ -16,19 +17,7 @@ function makeElement(tag, className, text) {
 }
 
 function loadCatalogue() {
-  return products
-    .filter((product) => product.category === "houseplants")
-    .map((product) => ({
-      id: product.shopId,
-      name: product.name,
-      image: new URL(product.image, window.location.href).href,
-      imageAlt: product.imageAlt,
-      price: product.price,
-      href: new URL(
-        `./product-details.html#${product.id}`,
-        window.location.href,
-      ).href,
-    }));
+  return products.filter((product) => product.category === "houseplants");
 }
 
 function buildQuizFrame() {
@@ -156,13 +145,13 @@ function renderQuestion(frame, focusTarget = "none") {
   }
 }
 
-function addPlantFacts(container, plant) {
+function addPlantFacts(container, profile) {
   const facts = makeElement("dl", "plant-quiz__facts");
   [
-    ["Care level", plant.difficulty],
-    ["Sunlight", plant.sunlight],
-    ["Watering", plant.watering],
-    ["Placement", plant.placement],
+    ["Care level", profile.difficulty],
+    ["Sunlight", profile.sunlight],
+    ["Watering", profile.watering],
+    ["Placement", profile.placement],
   ].forEach(([label, value]) => {
     const row = makeElement("div");
     row.append(makeElement("dt", "", label), makeElement("dd", "", value));
@@ -171,12 +160,12 @@ function addPlantFacts(container, plant) {
   container.append(facts);
 }
 
-function makePlantCard(plant) {
+function makePlantCard({ plant, profile, reasons }) {
   const card = makeElement("article", "plant-result");
   const imageWrapper = makeElement("div", "plant-result__image-wrapper");
   const image = makeElement("img", "plant-result__image");
-  image.src = plant.image;
-  image.alt = plant.imageAlt;
+  image.src = imageUrl(plant.photo.src);
+  image.alt = plant.photo.alt;
   image.loading = "lazy";
   image.decoding = "async";
   imageWrapper.append(image);
@@ -189,30 +178,28 @@ function makePlantCard(plant) {
   const price = makeElement(
     "p",
     "plant-result__price",
-    formatPrice(plant.price),
+    formatPrice(plant.cedis),
   );
   const summary = makeElement(
     "p",
     "plant-result__summary",
-    plant.fitDescription,
+    profile.fitDescription,
   );
   details.append(name, price, summary);
 
-  addPlantFacts(details, plant);
+  addPlantFacts(details, profile);
   const whyHeading = makeElement(
     "h4",
     "plant-result__why-heading",
     "Why it suits you",
   );
   const reasonList = makeElement("ul", "plant-result__reasons");
-  plant.reasons.forEach((reason) =>
-    reasonList.append(makeElement("li", "", reason)),
-  );
+  reasons.forEach((reason) => reasonList.append(makeElement("li", "", reason)));
   details.append(whyHeading, reasonList);
-  if (plant.tradeOff) {
+  if (profile.tradeOff) {
     details.append(
       makeElement("h4", "plant-result__tradeoff-heading", "Worth knowing"),
-      makeElement("p", "plant-result__tradeoff", plant.tradeOff),
+      makeElement("p", "plant-result__tradeoff", profile.tradeOff),
     );
   }
 
@@ -221,7 +208,7 @@ function makePlantCard(plant) {
     "btn btn--primary plant-result__link",
     "View plant details",
   );
-  link.href = plant.href;
+  link.href = `product-details.html#${plant.id}`;
   link.setAttribute("aria-label", `View details for ${plant.name}`);
   details.append(link);
   card.append(imageWrapper, details);
