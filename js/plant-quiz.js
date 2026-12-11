@@ -1,4 +1,4 @@
-import quizData from "./data/plant-quiz.json";
+import { plantQuiz as quizData } from "./data/plant-quiz-data";
 import { formatPrice, products } from "./data/product-catalog";
 import { calculateRecommendations } from "./plant-recommendations.js";
 
