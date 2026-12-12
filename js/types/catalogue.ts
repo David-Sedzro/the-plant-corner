@@ -2,7 +2,8 @@
 
 export type CategoryId = "houseplants" | "pots-planters" | "soil-accessories";
 
-export type PlantId = "snake-plant" | "money-tree";
+export type PlantId =
+  "snake-plant" | "money-tree" | "poinsettia" | "tall-monstera";
 export type PotId = "pots-planters";
 export type SoilId = "potting-soil";
 
@@ -98,7 +99,7 @@ export type Plant = ItemBasics<PlantId> & {
   readonly care: Care;
   readonly careGuide: CareGuideId;
   readonly placement: NonEmpty<Placement>; // ["indoor"], ["outdoor"] or both
-  readonly amasTip?: string; // may be missing: the care guide still covers it
+  readonly amasTip?: string;
 };
 
 /** A handmade pot can be a one-off. A pot is never seasonal. */
