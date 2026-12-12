@@ -923,7 +923,9 @@ html.js .site-header__theme-toggle {
 
 .shop-results .product-card__stock,
 .shop-results .product-card__season,
-.product-detail__stock {
+.shop-results .product-card__one-off,
+.product-detail__stock,
+.product-detail__one-off {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2xs);
@@ -940,7 +942,9 @@ html.js .site-header__theme-toggle {
 
 .shop-results .product-card__stock::before,
 .shop-results .product-card__season::before,
-.product-detail__stock::before {
+.shop-results .product-card__one-off::before,
+.product-detail__stock::before,
+.product-detail__one-off::before {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: var(--radius-pill);

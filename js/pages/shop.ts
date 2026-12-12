@@ -5,6 +5,7 @@ import {
   formatPrice,
   imageUrl,
   isInSeasonNow,
+  isOnlyOneAvailable,
   plantFacts,
   plantSeasons,
   priceLabel,
@@ -22,6 +23,9 @@ import type {
   Regular,
   Seasonal,
 } from "../types/catalogue";
+
+/** Shown next to "In stock" on a one-off nobody has bought yet. */
+const onlyOneAvailableText = "Only 1 available";
 
 /** The "In stock" / "Out of stock" / "Sold" pill, on a card or a product page. */
 function createStockBadge(
@@ -60,6 +64,11 @@ function createProductCard(product: Product): HTMLElement {
       createTextElement("p", "product-card__season", "In season now"),
     );
   }
+  if (isOnlyOneAvailable(product.availability)) {
+    badges.append(
+      createTextElement("p", "product-card__one-off", onlyOneAvailableText),
+    );
+  }
   imageWrapper.append(image, badges);
 
   const body = document.createElement("div");
@@ -81,7 +90,7 @@ function createProductCard(product: Product): HTMLElement {
   return card;
 }
 
-/** A titled block on a product page, such as "Plant season" or "Care". */
+/** A titled block on a product page: "Plant season", "Care and suitability" or "Sizes". */
 function createDetailSection(heading: string): HTMLElement {
   const section = document.createElement("div");
   section.className = "product-detail__section";
@@ -159,6 +168,11 @@ function createProductDetail(product: Product): HTMLElement {
     createTextElement("p", "product-detail__price", priceLabel(product)),
     createStockBadge(product.availability, "product-detail__stock"),
   );
+  if (isOnlyOneAvailable(product.availability)) {
+    meta.append(
+      createTextElement("p", "product-detail__one-off", onlyOneAvailableText),
+    );
+  }
 
   const content = document.createElement("div");
   content.className = "product-detail__content";
