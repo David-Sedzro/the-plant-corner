@@ -67,12 +67,12 @@ export const products: readonly Product[] = [
     name: "Poinsettia",
     cedis: 30,
     photo: {
-      src: "images/hero/hero-image2.jpg",
-      alt: "Illustrative photo of a woman watering houseplants, with pink flowering plants on a table",
+      src: "images/products/poinsettia.png",
+      alt: "A red poinsettia in a red pot on a sunny windowsill, beside a small cactus",
     },
-    summary: "A festive flowering plant for the dry season.",
+    summary: "A festive plant with bright red leaves.",
     description:
-      "The Christmas plant: its top leaves turn bright red as the days get shorter. Ama only has it in the dry season.",
+      "The Christmas plant: its top leaves turn bright red as the days get shorter, around small yellow flowers at the centre.",
     availability: {
       kind: "seasonal",
       season: "dry-season",
@@ -94,23 +94,31 @@ export const products: readonly Product[] = [
     },
   },
   {
-    id: "tall-monstera",
+    id: "tall-fiddle-leaf-fig",
     category: "houseplants",
-    name: "Tall Monstera (about 2.5 m)",
+    name: "Tall Fiddle-Leaf Fig",
     cedis: 150,
     photo: {
-      src: "images/hero/hero-image1.jpg",
-      alt: "Illustrative photo of a large Monstera in a cream pot beside a bright window",
+      src: "images/products/tall-fiddle-leaf-fig.avif",
+      alt: "A very tall fiddle-leaf fig tree in a plant nursery, with a woman reaching up towards its leaves",
     },
-    summary: "A 2.5 m Monstera, and the only one Ama has.",
+    summary: "A tree-sized fiddle-leaf fig with large, glossy leaves.",
     description:
-      "A mature Monstera about 2.5 metres (8 ft) tall, with the split leaves it is known for. There is only one, so once it is sold it is gone.",
+      "A mature fiddle-leaf fig grown into a small tree, with a branching trunk and large, violin-shaped leaves. A striking centrepiece for a bright room with a high ceiling.",
     availability: { kind: "one-off", sold: false },
     careGuide: "houseplants",
     placement: ["indoor"],
     care: {
-      level: "easy",
-      note: "Bright, indirect light. Water when the top 5 cm of soil is dry, and give it a pole to climb as it grows.",
+      level: "particular",
+      watering:
+        "Water when the top 5 cm of soil is dry, water thoroughly, then let the excess drain away.",
+      light:
+        "Bright, indirect light near a window. A little gentle morning sun is fine.",
+      soil: "A well-draining potting mix, in a pot with drainage holes.",
+      warnings: [
+        "Choose its spot and leave it there: moving it, or a cold draught from air-conditioning, makes it drop leaves.",
+        "The sap can irritate skin and is harmful to cats and dogs if chewed.",
+      ],
     },
   },
   {
@@ -135,7 +143,7 @@ export const products: readonly Product[] = [
     },
     summary: "Pots and planters for your plants.",
     description:
-      "Find a planter for your plant and space, in small, medium or large. The photo is illustrative; ask Ama about the material and drainage of the pots currently in the shop.",
+      "Planters to suit your plant and your space, in small, medium and large.",
     availability: { kind: "regular", inStockThisWeek: true },
   },
   {
@@ -155,7 +163,7 @@ export const products: readonly Product[] = [
     },
     summary: "Soil for planting and repotting.",
     description:
-      "For planting and repotting, in 5 or 10 litre bags. Ask Ama which soil mix is in the shop and whether it suits your plant.",
+      "A potting mix for planting and repotting, in 5 or 10 litre bags.",
     availability: { kind: "regular", inStockThisWeek: true },
   },
 ];
