@@ -1,6 +1,12 @@
-import type { Category, Product } from "../types/catalogue";
+import type { Category, GhanaSeason, Product } from "../types/catalogue";
 
 // Image paths are relative to /public. product-catalog adds the site's base URL.
+
+/**
+ * The season it is now. Ama switches this when the rains start or stop,
+ * because the real start dates move from year to year.
+ */
+export const currentSeason: GhanaSeason = "dry-season";
 
 export const categories: readonly Category[] = [
   { id: "houseplants", name: "Houseplants" },

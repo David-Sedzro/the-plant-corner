@@ -1,4 +1,4 @@
-import { categories, products } from "../data/products";
+import { categories, currentSeason, products } from "../data/products";
 import type {
   CategoryId,
   GhanaSeason,
@@ -118,6 +118,15 @@ export function stockBadge(
       return unhandled;
     }
   }
+}
+
+/** True when a seasonal item's season is the season it is now. */
+export function isInSeasonNow(
+  availability: Regular | Seasonal | OneOff,
+): boolean {
+  return (
+    availability.kind === "seasonal" && availability.season === currentSeason
+  );
 }
 
 function placementText(placement: readonly Placement[]): string {
