@@ -13,7 +13,10 @@ export type ProductId = PlantId | PotId | SoilId;
 export type CareGuideId =
   "houseplants" | "succulents-cacti" | "tropical-plants" | "outdoor-plants";
 
-/** Accra's seasons. */
+/**
+ * Wet or dry, the difference that matters for plant stock. Accra has two
+ * rainy periods (major and minor rains); "rainy-season" covers both.
+ */
 export type GhanaSeason = "dry-season" | "rainy-season";
 
 /** Where a plant can live: inside a home or office, or on a balcony, veranda or garden. */
@@ -53,8 +56,8 @@ export type Regular = {
 };
 
 /**
- * Only around in one of Accra's two seasons. A plant around in both seasons
- * is around all year, so it is regular stock.
+ * Only around in the dry season or only in the rainy season. A plant around
+ * in both is around all year, so it is regular stock.
  */
 export type Seasonal = {
   readonly kind: "seasonal";
