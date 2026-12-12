@@ -1,43 +1,98 @@
-import plantCareData from "../data/plant-care.json";
-import { formatPrice, getProductById } from "../data/product-catalog.js";
+import { plantCare } from "../data/plant-care-data";
+import { findProduct, imageUrl, priceLabel } from "../lib/product-catalog";
+import { findElement } from "../lib/page-elements";
+import type {
+  Cause,
+  CauseId,
+  ProductSuggestion,
+  SoilOption,
+} from "../types/plant-care";
 
-const diagnostic = plantCareData.interactiveDiagnostic;
-const problems = plantCareData.plantProblems;
-const causes = plantCareData.causes;
-const stageStatus = document.querySelector("#plant-doctor-step");
-const progressRoot = document.querySelector("#plant-doctor-progress");
-const stageContentRoot = document.querySelector("#plant-doctor-stage-content");
-const backButton = document.querySelector("#plant-doctor-back");
-const continueButton = document.querySelector("#plant-doctor-continue");
-const resetButton = document.querySelector("#plant-doctor-reset");
+type SoilAnswer = SoilOption["id"];
 
-if (
-  !Array.isArray(problems) ||
-  problems.length === 0 ||
-  !causes ||
-  !diagnostic?.soilQuestion ||
-  !stageStatus ||
-  !progressRoot ||
-  !stageContentRoot ||
-  !backButton ||
-  !continueButton ||
-  !resetButton
-) {
-  throw new Error("Plant Doctor data or page elements are missing.");
+/** What is saved when the shopper opens a recommended product. */
+type ReturnState = {
+  readonly plantName: string;
+  readonly selectedSymptoms: readonly string[];
+  readonly soilAnswer: SoilAnswer;
+};
+
+const diagnostic = plantCare.interactiveDiagnostic;
+const problems = plantCare.plantProblems;
+const causes = plantCare.causes;
+
+/** The page cannot work without these, so stop with a clear error if one is missing. */
+function requireElement<T extends Element>(
+  selector: string,
+  type: { new (): T },
+): T {
+  const element = findElement(selector, type);
+  if (!element) {
+    throw new Error(`Plant Doctor page element ${selector} is missing.`);
+  }
+  return element;
 }
+
+const stageStatus = requireElement("#plant-doctor-step", HTMLElement);
+const progressRoot = requireElement("#plant-doctor-progress", HTMLElement);
+const stageContentRoot = requireElement(
+  "#plant-doctor-stage-content",
+  HTMLElement,
+);
+const backButton = requireElement("#plant-doctor-back", HTMLButtonElement);
+const continueButton = requireElement(
+  "#plant-doctor-continue",
+  HTMLButtonElement,
+);
+const resetButton = requireElement("#plant-doctor-reset", HTMLButtonElement);
 
 const stepNames = ["Plant", "Symptoms", "Soil", "Diagnosis"];
 const lastStage = stepNames.length;
 const returnStateKey = "plantDoctorReturnState";
 let stage = 1;
 let plantName = "";
-const selectedSymptoms = new Set();
-let soilAnswer = "normal";
+const selectedSymptoms = new Set<string>();
+let soilAnswer: SoilAnswer = "normal";
+
+/**
+ * Storage holds whatever was written there, by any version of the site,
+ * so the saved text is checked field by field instead of trusted.
+ */
+function readReturnState(text: string): ReturnState | null {
+  const saved: unknown = JSON.parse(text);
+  if (typeof saved !== "object" || saved === null) return null;
+  if (!("version" in saved) || saved.version !== 2) return null;
+  if (!("plantName" in saved) || typeof saved.plantName !== "string") {
+    return null;
+  }
+  if (!("selectedSymptoms" in saved) || !("soilAnswer" in saved)) return null;
+
+  if (!Array.isArray(saved.selectedSymptoms)) return null;
+  // Array.isArray only says "some array", so keep the items as unknown.
+  const savedSymptoms: readonly unknown[] = saved.selectedSymptoms;
+  if (savedSymptoms.length === 0) return null;
+  const symptoms = problems.filter((problem) =>
+    savedSymptoms.includes(problem.id),
+  );
+  // Every saved id must still be a symptom the page knows.
+  if (symptoms.length !== savedSymptoms.length) return null;
+
+  const soil = diagnostic.soilQuestion.options.find(
+    (option) => option.id === saved.soilAnswer,
+  );
+  if (!soil) return null;
+
+  return {
+    plantName: saved.plantName,
+    selectedSymptoms: symptoms.map((problem) => problem.id),
+    soilAnswer: soil.id,
+  };
+}
 
 // When the user opens a recommended product and comes back, show their
 // diagnosis again. sessionStorage can be blocked by the browser, so every
 // call is wrapped in try/catch and simply does nothing if it fails.
-let savedReturnState;
+let savedReturnState: string | null;
 try {
   savedReturnState = sessionStorage.getItem(returnStateKey);
   sessionStorage.removeItem(returnStateKey);
@@ -47,17 +102,8 @@ try {
 
 if (savedReturnState) {
   try {
-    const savedState = JSON.parse(savedReturnState);
-    const validSymptoms =
-      savedState.selectedSymptoms.length > 0 &&
-      savedState.selectedSymptoms.every((id) =>
-        problems.some((problem) => problem.id === id),
-      );
-    const validSoil = diagnostic.soilQuestion.options.some(
-      (option) => option.id === savedState.soilAnswer,
-    );
-
-    if (savedState.version === 2 && validSymptoms && validSoil) {
+    const savedState = readReturnState(savedReturnState);
+    if (savedState) {
       stage = lastStage;
       plantName = savedState.plantName;
       savedState.selectedSymptoms.forEach((id) => selectedSymptoms.add(id));
@@ -78,7 +124,7 @@ window.addEventListener("pageshow", (event) => {
   }
 });
 
-function saveReturnState() {
+function saveReturnState(): void {
   try {
     sessionStorage.setItem(
       returnStateKey,
@@ -94,7 +140,10 @@ function saveReturnState() {
   }
 }
 
-function createTextList(items, tagName = "ul") {
+function createTextList(
+  items: readonly string[],
+  tagName: "ul" | "ol" = "ul",
+): HTMLElement {
   const list = document.createElement(tagName);
   for (const text of items) {
     const item = document.createElement("li");
@@ -107,11 +156,11 @@ function createTextList(items, tagName = "ul") {
 // A disabled button can't get keyboard focus, so keyboard and screen reader
 // users would skip it without knowing it exists. aria-disabled keeps it
 // focusable, and the click handler explains what to do instead.
-function setButtonAvailable(button, available) {
+function setButtonAvailable(button: HTMLElement, available: boolean): void {
   button.setAttribute("aria-disabled", String(!available));
 }
 
-function createStepHeading(text) {
+function createStepHeading(text: string): HTMLHeadingElement {
   const heading = document.createElement("h3");
   heading.className = "plant-doctor__question";
   heading.tabIndex = -1;
@@ -121,7 +170,7 @@ function createStepHeading(text) {
 
 // --- Step 1: plant name -------------------------------------------------
 
-function createPlantStep() {
+function createPlantStep(): HTMLHeadingElement {
   const heading = createStepHeading("Which plant is it?");
 
   const label = document.createElement("label");
@@ -150,7 +199,7 @@ function createPlantStep() {
 
 // --- Step 2: symptoms -----------------------------------------------------
 
-function createSymptomStep() {
+function createSymptomStep(): HTMLHeadingElement {
   const heading = createStepHeading("What do you see on your plant?");
 
   const prompt = document.createElement("p");
@@ -172,8 +221,8 @@ function createSymptomStep() {
   selectionStatus.setAttribute("role", "status");
   selectionStatus.setAttribute("aria-live", "polite");
 
-  const checkboxes = [];
-  function updateSelectionStatus() {
+  const checkboxes: HTMLInputElement[] = [];
+  function updateSelectionStatus(): void {
     const selectedCount = selectedSymptoms.size;
     selectionStatus.textContent = `${selectedCount} of ${diagnostic.maxSymptoms} chosen.`;
 
@@ -244,7 +293,7 @@ function createSymptomStep() {
 // The soil tells overwatering and underwatering apart. They look the same
 // but need opposite fixes.
 
-function createSoilStep() {
+function createSoilStep(): HTMLHeadingElement {
   const heading = createStepHeading("How does the soil feel?");
 
   const helper = document.createElement("p");
@@ -284,8 +333,11 @@ function createSoilStep() {
 
 // --- Step 4: diagnosis ----------------------------------------------------
 
-function getDiagnosis() {
-  const scores = new Map(); // causeId → points
+function getDiagnosis(): {
+  main: Cause | undefined;
+  others: readonly Cause[];
+} {
+  const scores = new Map<CauseId, number>();
 
   for (const problem of problems) {
     if (!selectedSymptoms.has(problem.id)) {
@@ -300,40 +352,43 @@ function getDiagnosis() {
   const soil = diagnostic.soilQuestion.options.find(
     (option) => option.id === soilAnswer,
   );
-  for (const id of soil.supports) {
-    if (scores.has(id)) {
-      scores.set(id, scores.get(id) + diagnostic.soilPoints);
+  for (const id of soil?.supports ?? []) {
+    const points = scores.get(id);
+    if (points !== undefined) {
+      scores.set(id, points + diagnostic.soilPoints);
     }
   }
   // Only rule a cause out if another one is left, so there's always an answer.
-  for (const id of soil.rulesOut) {
+  for (const id of soil?.rulesOut ?? []) {
     if (scores.size > 1) {
       scores.delete(id);
     }
   }
 
-  const rankedIds = [...scores.keys()].sort(
-    (first, second) => scores.get(second) - scores.get(first),
-  );
+  const [mainId, ...otherIds] = [...scores]
+    .sort(([, first], [, second]) => second - first)
+    .map(([id]) => id);
 
   return {
-    main: causes[rankedIds[0]],
-    others: rankedIds.slice(1, 4).map((id) => causes[id]),
+    main: mainId === undefined ? undefined : causes[mainId],
+    others: otherIds.slice(0, 3).map((id) => causes[id]),
   };
 }
 
-function createHeading(text) {
+function createHeading(text: string): HTMLHeadingElement {
   const heading = document.createElement("h4");
   heading.textContent = text;
   return heading;
 }
 
-function createProductCards(products) {
+function createProductCards(
+  suggestions: readonly ProductSuggestion[],
+): HTMLElement {
   const grid = document.createElement("div");
   grid.className = "plant-doctor__products";
 
-  for (const { id, reason } of products) {
-    const product = getProductById(id);
+  for (const { id, reason } of suggestions) {
+    const product = findProduct(id);
     if (!product) {
       console.warn(
         `Plant Doctor: product "${id}" is not in the catalogue; its recommendation was skipped.`,
@@ -343,11 +398,11 @@ function createProductCards(products) {
 
     const link = document.createElement("a");
     link.className = "plant-doctor__product-link";
-    link.href = product.detailsUrl;
+    link.href = `product-details.html#${product.id}`;
     link.addEventListener("click", saveReturnState);
 
     const image = document.createElement("img");
-    image.src = product.image;
+    image.src = imageUrl(product.photo.src);
     // The product name is already in the link, so the image is decorative.
     image.alt = "";
     image.loading = "lazy";
@@ -360,7 +415,7 @@ function createProductCards(products) {
 
     const price = document.createElement("p");
     price.className = "plant-doctor__product-price";
-    price.textContent = formatPrice(product.price);
+    price.textContent = priceLabel(product);
 
     const viewLink = document.createElement("span");
     viewLink.className = "plant-doctor__product-action";
@@ -380,7 +435,7 @@ function createProductCards(products) {
 }
 
 // Other possible causes, closed by default so the main answer stays clear.
-function createRelatedProblem(cause) {
+function createRelatedProblem(cause: Cause): HTMLElement {
   const details = document.createElement("details");
   details.className = "plant-doctor__related";
 
@@ -394,8 +449,8 @@ function createRelatedProblem(cause) {
   return details;
 }
 
-function createShopVisitCard() {
-  const { name, address } = plantCareData.shopInfo;
+function createShopVisitCard(): HTMLElement {
+  const { name, address } = plantCare.shopInfo;
   const mapQuery = encodeURIComponent(`${name}, ${address}`);
 
   const section = document.createElement("section");
@@ -419,7 +474,7 @@ function createShopVisitCard() {
   return section;
 }
 
-function createDiagnosisResult() {
+function createDiagnosisResult(): HTMLElement {
   const { main, others } = getDiagnosis();
   const section = document.createElement("section");
   section.className = "plant-diagnosis";
@@ -470,7 +525,7 @@ function createDiagnosisResult() {
   return section;
 }
 
-function createResultStep() {
+function createResultStep(): HTMLHeadingElement {
   const heading = createStepHeading(
     plantName.trim()
       ? `Plant Diagnosis: ${plantName.trim()}`
@@ -482,15 +537,15 @@ function createResultStep() {
 
 // --- Drawing the current step ---------------------------------------------
 
-function renderStage({ focus = false } = {}) {
+function renderStage({ focus = false } = {}): void {
   stageContentRoot.replaceChildren();
-  stageStatus.textContent = `Step ${stage} of ${lastStage}: ${stepNames[stage - 1]}`;
+  stageStatus.textContent = `Step ${stage} of ${lastStage}: ${stepNames[stage - 1] ?? ""}`;
 
   for (const item of progressRoot.querySelectorAll("[data-step]")) {
-    const active = Number(item.dataset.step) === stage;
-    const complete = Number(item.dataset.step) < stage;
+    const step = Number(item.getAttribute("data-step"));
+    const active = step === stage;
     item.classList.toggle("is-active", active);
-    item.classList.toggle("is-complete", complete);
+    item.classList.toggle("is-complete", step < stage);
     if (active) {
       item.setAttribute("aria-current", "step");
     } else {
@@ -507,7 +562,7 @@ function renderStage({ focus = false } = {}) {
   );
   continueButton.textContent = stage === 3 ? "See diagnosis" : "Continue";
 
-  let heading;
+  let heading: HTMLHeadingElement;
   if (stage === 1) {
     heading = createPlantStep();
   } else if (stage === 2) {
@@ -525,8 +580,10 @@ function renderStage({ focus = false } = {}) {
 
 continueButton.addEventListener("click", () => {
   if (stage === 2 && selectedSymptoms.size === 0) {
-    const status = document.querySelector("#plant-doctor-symptom-status");
-    status.textContent = "Choose at least one symptom to continue.";
+    const status = findElement("#plant-doctor-symptom-status", HTMLElement);
+    if (status) {
+      status.textContent = "Choose at least one symptom to continue.";
+    }
     return;
   }
   stage += 1;
