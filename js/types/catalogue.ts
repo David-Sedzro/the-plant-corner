@@ -46,11 +46,13 @@ export type Regular = {
   readonly inStockThisWeek: boolean;
 };
 
-/** Only around in some of Ghana's seasons. */
+/**
+ * Only around in one of Accra's two seasons. Exactly one: a plant that is
+ */
 export type Seasonal = {
   readonly kind: "seasonal";
   readonly inStockThisWeek: boolean;
-  readonly seasons: NonEmpty<GhanaSeason>;
+  readonly season: GhanaSeason;
 };
 
 /** There will only ever be one. Once sold, it never comes back. */

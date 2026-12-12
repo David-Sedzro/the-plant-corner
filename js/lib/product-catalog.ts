@@ -78,12 +78,10 @@ function availabilityText(availability: Regular | Seasonal | OneOff): string {
         ? "In stock this week."
         : "Out of stock this week. Ama restocks it regularly.";
     case "seasonal": {
-      const seasons = availability.seasons
-        .map((season) => seasonNames[season])
-        .join(" and ");
+      const season = seasonNames[availability.season];
       return availability.inStockThisWeek
-        ? `In stock this week. Available in the ${seasons}.`
-        : `Out of stock this week. Available in the ${seasons}.`;
+        ? `In stock this week. Available in the ${season}.`
+        : `Out of stock this week. Available in the ${season}.`;
     }
     case "one-off":
       return availability.sold
