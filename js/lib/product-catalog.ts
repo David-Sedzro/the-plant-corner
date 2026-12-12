@@ -85,8 +85,8 @@ export function stockNote(availability: Regular | Seasonal | OneOff): string {
         : "Not in the shop this week.";
     case "one-off":
       return availability.sold
-        ? "Sold. This was a one-of-a-kind piece."
-        : "One of a kind: there is only one, so once it is sold it is gone.";
+        ? "Sold. It was one of a kind, so it won't be restocked."
+        : "One of a kind and won't be restocked, so it may not be here for long.";
     default: {
       const unhandled: never = availability;
       return unhandled;
@@ -118,8 +118,8 @@ export function plantSeasons(
 }
 
 /**
- * The short stock label on a shop card, and whether a customer can buy it now.
- * The product page gives the full story (season, one of a kind).
+ * The short stock label on a shop card and a product page, and whether a
+ * customer can buy it now. The product page gives the full story below it.
  */
 export type StockBadge = { readonly text: string; readonly available: boolean };
 
@@ -150,6 +150,13 @@ export function isInSeasonNow(
   return (
     availability.kind === "seasonal" && availability.season === currentSeason
   );
+}
+
+/** True for a one-off nobody has bought yet: there is exactly one to sell. */
+export function isOnlyOneAvailable(
+  availability: Regular | Seasonal | OneOff,
+): boolean {
+  return availability.kind === "one-off" && !availability.sold;
 }
 
 function placementText(placement: readonly Placement[]): string {
