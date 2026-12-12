@@ -1,45 +1,57 @@
-import plantCareData from "../data/plant-care.json";
+import { plantCare } from "../data/plant-care-data";
+import { findElement } from "../lib/page-elements";
+import type {
+  CareFilterId,
+  PlantProblem,
+  PlantTypeGuide,
+} from "../types/plant-care";
 import defaultPlantIllustration from "../../images/plant-care-illustration.svg";
 
-// The JSON stores image paths (e.g. "symptoms/roots-out-bottom.jpg"), so load
-// the image folders with Vite and look each path up when building a card.
-const images = import.meta.glob(
+/** One card in the grid: either a symptom or a plant-type care guide. */
+type CatalogItem =
+  | { readonly kind: "problem"; readonly data: PlantProblem }
+  | { readonly kind: "guide"; readonly data: PlantTypeGuide };
+
+// The care data stores image paths (e.g. "symptoms/roots-out-bottom.jpg"), so
+// load the image folders with Vite and look each path up when building a card.
+const images: Record<string, unknown> = import.meta.glob(
   "/images/{symptoms,products,hero}/*.{jpg,webp}",
   { eager: true, import: "default" },
 );
-const getImageUrl = (path) => {
-  if (!path) {
-    return undefined;
-  }
 
-  return (
-    images[`/images/${path}`] ?? `${import.meta.env.BASE_URL}images/${path}`
-  );
-};
+function getImageUrl(path: string): string {
+  const url = images[`/images/${path}`];
+  return typeof url === "string"
+    ? url
+    : `${import.meta.env.BASE_URL}images/${path}`;
+}
 
-let activeGuideCategory = "all";
+let activeGuideCategory: CareFilterId = "all";
 let guideSearchQuery = "";
 
 // --- 1. Unified Plant Problems & Care Guides Grid + Filter/Search ---
-const catalogGrid = document.querySelector("#common-problems-grid");
-const guideDetailRoot = document.querySelector("#care-guide-detail");
-const guideFiltersRoot = document.querySelector("#care-guide-filters");
-const guideSearchInput = document.querySelector("#care-guide-search");
-const paginationRoot = document.querySelector("#care-pagination");
-const previousPageButton = document.querySelector("#care-pagination-previous");
-const nextPageButton = document.querySelector("#care-pagination-next");
-const pageStatus = document.querySelector("#care-pagination-status");
+const catalogGrid = findElement("#common-problems-grid", HTMLElement);
+const guideDetailRoot = findElement("#care-guide-detail", HTMLElement);
+const guideFiltersRoot = findElement("#care-guide-filters", HTMLElement);
+const guideSearchInput = findElement("#care-guide-search", HTMLInputElement);
+const paginationRoot = findElement("#care-pagination", HTMLElement);
+const previousPageButton = findElement(
+  "#care-pagination-previous",
+  HTMLButtonElement,
+);
+const nextPageButton = findElement("#care-pagination-next", HTMLButtonElement);
+const pageStatus = findElement("#care-pagination-status", HTMLElement);
 
-const resultsStatus = document.querySelector("#care-results-status");
+const resultsStatus = findElement("#care-results-status", HTMLElement);
 
 const PAGE_SIZE = 3;
 let currentPage = 1;
 let currentPageCount = 0;
 // The "Read more" button that opened the detail view, so the Back button
 // can return keyboard focus to it.
-let lastOpenedButton = null;
+let lastOpenedButton: HTMLButtonElement | null = null;
 
-function showCatalogList() {
+function showCatalogList(): void {
   if (catalogGrid) {
     catalogGrid.hidden = false;
   }
@@ -52,7 +64,7 @@ function showCatalogList() {
   }
 }
 
-function showInPlaceDetail(article) {
+function showInPlaceDetail(article: HTMLElement): void {
   if (!guideDetailRoot) {
     return;
   }
@@ -71,11 +83,13 @@ function showInPlaceDetail(article) {
   // The button that was clicked is now hidden, so move focus to the
   // detail heading. Screen readers then read the new content.
   const heading = article.querySelector("h3");
-  heading.tabIndex = -1;
-  heading.focus({ preventScroll: true });
+  if (heading) {
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }
 }
 
-function createBackButton() {
+function createBackButton(): HTMLButtonElement {
   const backBtn = document.createElement("button");
   backBtn.type = "button";
   backBtn.className = "btn btn--outline";
@@ -88,7 +102,7 @@ function createBackButton() {
   return backBtn;
 }
 
-function renderProblemDetail(problem) {
+function renderProblemDetail(problem: PlantProblem): void {
   const article = createAdviceCard(problem);
 
   const actions = document.createElement("div");
@@ -99,25 +113,29 @@ function renderProblemDetail(problem) {
   showInPlaceDetail(article);
 }
 
-function createCardMedia(image, alt) {
+/** The card photo, or Ama's illustration when the entry has no photo. */
+function createCardMedia(item: PlantProblem | PlantTypeGuide): HTMLElement {
   const media = document.createElement("div");
   media.className = "care-problem-card__media";
 
   const img = document.createElement("img");
-  img.src = image ?? defaultPlantIllustration;
-  img.alt = image ? alt : "";
+  if (item.image === undefined) {
+    img.src = defaultPlantIllustration;
+    img.alt = "";
+  } else {
+    img.src = getImageUrl(item.image);
+    img.alt = item.imageAlt;
+  }
   img.loading = "lazy";
   img.decoding = "async";
   media.appendChild(img);
   return media;
 }
 
-function createProblemCard(problem) {
+function createProblemCard(problem: PlantProblem): HTMLElement {
   const card = document.createElement("article");
   card.className = "care-problem-card";
-  card.appendChild(
-    createCardMedia(getImageUrl(problem.image), problem.imageAlt),
-  );
+  card.appendChild(createCardMedia(problem));
 
   const body = document.createElement("div");
   body.className = "care-problem-card__body";
@@ -141,7 +159,7 @@ function createProblemCard(problem) {
   // Every card has a "Read more" button, so give each one a unique name.
   action.setAttribute("aria-label", `Read more about ${problem.title}`);
 
-  const handleSelect = () => {
+  const handleSelect = (): void => {
     lastOpenedButton = action;
     renderProblemDetail(problem);
   };
@@ -157,7 +175,7 @@ function createProblemCard(problem) {
   return card;
 }
 
-function renderGuideDetail(guide) {
+function renderGuideDetail(guide: PlantTypeGuide): void {
   if (!guideDetailRoot) {
     return;
   }
@@ -177,10 +195,11 @@ function renderGuideDetail(guide) {
 
   const meta = document.createElement("dl");
   meta.className = "care-card__meta";
-  for (const [label, value] of [
+  const rows: readonly (readonly [label: string, value: string])[] = [
     ["Light", guide.light],
     ["Watering", guide.watering],
-  ]) {
+  ];
+  for (const [label, value] of rows) {
     const row = document.createElement("div");
     const dt = document.createElement("dt");
     dt.textContent = label;
@@ -218,11 +237,11 @@ function renderGuideDetail(guide) {
   showInPlaceDetail(article);
 }
 
-function createGuideCard(guide) {
+function createGuideCard(guide: PlantTypeGuide): HTMLElement {
   const card = document.createElement("article");
   card.id = guide.id;
   card.className = "care-problem-card";
-  card.appendChild(createCardMedia(getImageUrl(guide.image), guide.imageAlt));
+  card.appendChild(createCardMedia(guide));
 
   const body = document.createElement("div");
   body.className = "care-problem-card__body";
@@ -245,7 +264,7 @@ function createGuideCard(guide) {
   action.textContent = "Read care guide →";
   action.setAttribute("aria-label", `Read the ${guide.name} care guide`);
 
-  const handleOpen = () => {
+  const handleOpen = (): void => {
     lastOpenedButton = action;
     renderGuideDetail(guide);
   };
@@ -261,76 +280,76 @@ function createGuideCard(guide) {
   return card;
 }
 
-function getFilteredItems() {
+function matchesSearch(fields: readonly string[], query: string): boolean {
+  return !query || fields.join(" ").toLowerCase().includes(query);
+}
+
+function getFilteredItems(): {
+  matchingProblems: readonly PlantProblem[];
+  matchingGuides: readonly PlantTypeGuide[];
+} {
   const query = guideSearchQuery.trim().toLowerCase();
 
-  const matchingProblems = plantCareData.plantProblems.filter((problem) => {
-    const matchesCategory =
-      activeGuideCategory === "all" || activeGuideCategory === "problems";
+  // "all" shows both kinds; each tab hides the other kind.
+  const matchingProblems =
+    activeGuideCategory === "guides"
+      ? []
+      : plantCare.plantProblems.filter((problem) =>
+          matchesSearch(
+            [
+              problem.title,
+              problem.shortSummary,
+              problem.category,
+              problem.quickCheck,
+              ...problem.tags,
+            ],
+            query,
+          ),
+        );
 
-    if (!matchesCategory) {
-      return false;
-    }
-
-    if (!query) {
-      return true;
-    }
-
-    const searchable = [
-      problem.title,
-      problem.shortSummary,
-      problem.category,
-      problem.quickCheck,
-      ...problem.tags,
-    ]
-      .join(" ")
-      .toLowerCase();
-
-    return searchable.includes(query);
-  });
-
-  const matchingGuides = plantCareData.plantTypeGuides.filter((guide) => {
-    if (activeGuideCategory === "problems") {
-      return false;
-    }
-
-    const matchesCategory =
-      activeGuideCategory === "all" || activeGuideCategory === "guides";
-    if (!matchesCategory) {
-      return false;
-    }
-
-    if (!query) {
-      return true;
-    }
-
-    const searchable = [
-      guide.name,
-      guide.categoryLabel,
-      guide.summary,
-      guide.light,
-      guide.watering,
-      ...guide.tips,
-      ...guide.keywords,
-    ]
-      .join(" ")
-      .toLowerCase();
-
-    return searchable.includes(query);
-  });
+  const matchingGuides =
+    activeGuideCategory === "problems"
+      ? []
+      : plantCare.plantTypeGuides.filter((guide) =>
+          matchesSearch(
+            [
+              guide.name,
+              guide.categoryLabel,
+              guide.summary,
+              guide.light,
+              guide.watering,
+              ...guide.tips,
+              ...guide.keywords,
+            ],
+            query,
+          ),
+        );
 
   return { matchingProblems, matchingGuides };
 }
 
-function renderCatalogGrid() {
+function createCatalogCard(item: CatalogItem): HTMLElement {
+  switch (item.kind) {
+    case "problem":
+      return createProblemCard(item.data);
+    case "guide":
+      return createGuideCard(item.data);
+    default: {
+      const unhandled: never = item;
+      return unhandled;
+    }
+  }
+}
+
+function renderCatalogGrid(): void {
   if (!catalogGrid) {
     return;
   }
 
   const { matchingProblems, matchingGuides } = getFilteredItems();
-  const items = [
-    ...matchingProblems.map((data) => ({ type: "problem", data })),
-    ...matchingGuides.map((data) => ({ type: "guide", data })),
+  const items: readonly CatalogItem[] = [
+    ...matchingProblems.map((data): CatalogItem => ({ kind: "problem", data })),
+    ...matchingGuides.map((data): CatalogItem => ({ kind: "guide", data })),
   ];
   currentPageCount = Math.ceil(items.length / PAGE_SIZE);
   currentPage = Math.min(currentPage, Math.max(currentPageCount, 1));
@@ -359,18 +378,14 @@ function renderCatalogGrid() {
     currentPage * PAGE_SIZE,
   );
   for (const item of pageItems) {
-    fragment.appendChild(
-      item.type === "problem"
-        ? createProblemCard(item.data)
-        : createGuideCard(item.data),
-    );
+    fragment.appendChild(createCatalogCard(item));
   }
 
   catalogGrid.appendChild(fragment);
   updatePagination();
 }
 
-function updatePagination() {
+function updatePagination(): void {
   if (!paginationRoot || !pageStatus) {
     return;
   }
@@ -389,13 +404,13 @@ function updatePagination() {
   );
 }
 
-function renderGuideFilters() {
+function renderGuideFilters(): void {
   if (!guideFiltersRoot) {
     return;
   }
 
   guideFiltersRoot.replaceChildren();
-  for (const cat of plantCareData.guideCategories) {
+  for (const cat of plantCare.guideCategories) {
     const btn = document.createElement("button");
     btn.type = "button";
     const isActive = cat.id === activeGuideCategory;
@@ -440,7 +455,7 @@ if (nextPageButton) {
   });
 }
 
-function createAdviceCard(problem) {
+function createAdviceCard(problem: PlantProblem): HTMLElement {
   const article = document.createElement("article");
   article.className = "care-checker__card";
 
