@@ -1,4 +1,4 @@
-import type { NonEmpty, ProductId } from "./catalogue";
+import type { NonEmpty, PlantId } from "./catalogue";
 
 /** Every question the quiz asks, and the only answers each one allows. */
 type AnswersByQuestion = {
@@ -39,7 +39,8 @@ type ForEveryAnswer<V> = {
 
 /** How the quiz describes and scores one plant from the shop. */
 export type PlantProfile = {
-  readonly catalogueId: ProductId;
+  /** The quiz only ever recommends a plant, never a pot or soil. */
+  readonly catalogueId: PlantId;
   readonly difficulty: string;
   readonly sunlight: string;
   readonly watering: string;

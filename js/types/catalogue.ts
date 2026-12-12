@@ -2,8 +2,12 @@
 
 export type CategoryId = "houseplants" | "pots-planters" | "soil-accessories";
 
-export type ProductId =
-  "snake-plant" | "money-tree" | "pots-planters" | "potting-soil";
+export type PlantId = "snake-plant" | "money-tree";
+export type PotId = "pots-planters";
+export type SoilId = "potting-soil";
+
+/** Any item Ama sells. Use `PlantId` where only a plant makes sense, such as the quiz. */
+export type ProductId = PlantId | PotId | SoilId;
 
 export type CareGuideId =
   "houseplants" | "succulents-cacti" | "tropical-plants" | "outdoor-plants";
@@ -29,8 +33,9 @@ export type Category = {
   readonly name: string;
 };
 
-type ItemBasics = {
-  readonly id: ProductId;
+/** `Id` is the kind of id this item has, so a pot can never carry a plant's id. */
+type ItemBasics<Id extends ProductId> = {
+  readonly id: Id;
   readonly name: string;
   readonly photo: Photo;
   readonly detailPhoto?: Photo; // may be missing: the page falls back to `photo`
@@ -47,7 +52,8 @@ export type Regular = {
 };
 
 /**
- * Only around in one of Accra's two seasons. Exactly one: a plant that is
+ * Only around in one of Accra's two seasons. A plant around in both seasons
+ * is around all year, so it is regular stock.
  */
 export type Seasonal = {
   readonly kind: "seasonal";
@@ -85,7 +91,7 @@ export type Care =
 
 // ── The three kinds of item Ama sells ───────────────────────────────
 
-export type Plant = ItemBasics & {
+export type Plant = ItemBasics<PlantId> & {
   readonly category: "houseplants";
   readonly cedis: number;
   readonly availability: Regular | Seasonal | OneOff;
@@ -96,14 +102,14 @@ export type Plant = ItemBasics & {
 };
 
 /** A handmade pot can be a one-off. A pot is never seasonal. */
-export type Pot = ItemBasics & {
+export type Pot = ItemBasics<PotId> & {
   readonly category: "pots-planters";
   readonly pricing: Pricing;
   readonly availability: Regular | OneOff;
 };
 
 /** Every bag of a mix is the same, so soil is only ever regular stock. */
-export type Soil = ItemBasics & {
+export type Soil = ItemBasics<SoilId> & {
   readonly category: "soil-accessories";
   readonly pricing: Pricing;
   readonly availability: Regular;
