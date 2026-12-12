@@ -8,6 +8,7 @@ import {
   priceLabel,
   productFacts,
   startingPrice,
+  stockBadge,
 } from "../lib/product-catalog";
 import { products } from "../data/products";
 import { createTextElement, findElement } from "../lib/page-elements";
@@ -27,7 +28,14 @@ function createProductCard(product: Product): HTMLElement {
   image.className = "product-card__image";
   image.loading = "lazy";
   image.decoding = "async";
-  imageWrapper.append(image);
+  const stock = stockBadge(product.availability);
+  const badge = createTextElement("p", "product-card__stock", stock.text);
+  badge.classList.add(
+    stock.available
+      ? "product-card__stock--available"
+      : "product-card__stock--unavailable",
+  );
+  imageWrapper.append(image, badge);
 
   const body = document.createElement("div");
   body.className = "product-card__body";
