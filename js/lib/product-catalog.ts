@@ -94,6 +94,32 @@ function availabilityText(availability: Regular | Seasonal | OneOff): string {
   }
 }
 
+/**
+ * The short stock label on a shop card, and whether a customer can buy it now.
+ * The product page gives the full story (season, one of a kind).
+ */
+export type StockBadge = { readonly text: string; readonly available: boolean };
+
+const inStock: StockBadge = { text: "In stock", available: true };
+const outOfStock: StockBadge = { text: "Out of stock", available: false };
+
+export function stockBadge(
+  availability: Regular | Seasonal | OneOff,
+): StockBadge {
+  switch (availability.kind) {
+    case "regular":
+    case "seasonal":
+      return availability.inStockThisWeek ? inStock : outOfStock;
+    case "one-off":
+      // A sold one-off never comes back, so "Out of stock" would mislead.
+      return availability.sold ? { text: "Sold", available: false } : inStock;
+    default: {
+      const unhandled: never = availability;
+      return unhandled;
+    }
+  }
+}
+
 function placementText(placement: readonly Placement[]): string {
   const indoor = placement.includes("indoor");
   const outdoor = placement.includes("outdoor");

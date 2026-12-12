@@ -903,9 +903,45 @@ html.js .site-header__theme-toggle {
 }
 
 .shop-results .product-card__image-wrapper {
+  position: relative;
   aspect-ratio: 1;
   border-radius: var(--radius-lg);
   background-color: var(--color-surface);
+}
+
+/* Stock badge: a pill on the photo, with a coloured status dot. */
+.shop-results .product-card__stock {
+  position: absolute;
+  top: var(--space-xs);
+  left: var(--space-xs);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-primary);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: var(--line-height-tight);
+}
+
+.shop-results .product-card__stock::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-link);
+  content: "";
+}
+
+.shop-results .product-card__stock--unavailable {
+  color: var(--color-text-secondary);
+}
+
+.shop-results .product-card__stock--unavailable::before {
+  background-color: var(--color-error);
 }
 
 .shop-results .product-card__image {
