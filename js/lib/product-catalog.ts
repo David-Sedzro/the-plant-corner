@@ -4,6 +4,7 @@ import type {
   GhanaSeason,
   OneOff,
   Placement,
+  Plant,
   Pricing,
   Product,
   Regular,
@@ -71,27 +72,49 @@ const seasonNames: Record<GhanaSeason, string> = {
   "rainy-season": "rainy season",
 };
 
-function availabilityText(availability: Regular | Seasonal | OneOff): string {
+/** The sentence under the price on a product page: is it in the shop this week? */
+export function stockNote(availability: Regular | Seasonal | OneOff): string {
   switch (availability.kind) {
     case "regular":
       return availability.inStockThisWeek
-        ? "In stock this week."
-        : "Out of stock this week. Ama restocks it regularly.";
-    case "seasonal": {
-      const season = seasonNames[availability.season];
+        ? "In the shop this week."
+        : "Not in the shop this week. Ama restocks it regularly.";
+    case "seasonal":
       return availability.inStockThisWeek
-        ? `In stock this week. Available in the ${season}.`
-        : `Out of stock this week. Available in the ${season}.`;
-    }
+        ? "In the shop this week."
+        : "Not in the shop this week.";
     case "one-off":
       return availability.sold
         ? "Sold. This was a one-of-a-kind piece."
-        : "One of a kind: there is only one.";
+        : "One of a kind: there is only one, so once it is sold it is gone.";
     default: {
       const unhandled: never = availability;
       return unhandled;
     }
   }
+}
+
+/** One season tag on a plant's page, such as "Dry season". */
+export type SeasonTag = {
+  readonly season: GhanaSeason;
+  readonly label: string;
+};
+
+function seasonTag(season: GhanaSeason): SeasonTag {
+  const name = seasonNames[season];
+  return { season, label: name.charAt(0).toUpperCase() + name.slice(1) };
+}
+
+/**
+ * The seasons Ama has a plant in: both for regular stock, one for a seasonal
+ * plant. A one-off is a single plant, so seasons do not apply to it.
+ */
+export function plantSeasons(
+  availability: Regular | Seasonal,
+): readonly SeasonTag[] {
+  return availability.kind === "regular"
+    ? [seasonTag("dry-season"), seasonTag("rainy-season")]
+    : [seasonTag(availability.season)];
 }
 
 /**
@@ -138,56 +161,32 @@ function placementText(placement: readonly Placement[]): string {
     : "Outdoor spaces such as balconies, verandas and gardens.";
 }
 
-/** One line of the details list on a product page. */
+/** One line of the care details on a plant's page. */
 export type Fact = { readonly label: string; readonly value: string };
 
-export function detailsHeading(product: Product): string {
-  return product.category === "houseplants"
-    ? "Care and suitability"
-    : "Product information";
-}
-
-/** The details list for a product, built from its availability, price and care. */
-export function productFacts(product: Product): readonly Fact[] {
-  const availability: Fact = {
-    label: "Availability",
-    value: availabilityText(product.availability),
-  };
-
-  if (product.category !== "houseplants") {
-    if (product.pricing.kind === "single") return [availability];
-    const sizes = product.pricing.sizes
-      .map((size) => `${size.label}: ${formatPrice(size.cedis)}`)
-      .join(", ");
-    return [availability, { label: "Sizes", value: sizes }];
-  }
-
+/** Where a plant can live and how to look after it. */
+export function plantFacts(plant: Plant): readonly Fact[] {
   const suitableFor: Fact = {
     label: "Suitable for",
-    value: placementText(product.placement),
+    value: placementText(plant.placement),
   };
 
-  switch (product.care.level) {
+  switch (plant.care.level) {
     case "easy":
-      return [
-        availability,
-        suitableFor,
-        { label: "Care", value: product.care.note },
-      ];
+      return [suitableFor, { label: "Care", value: plant.care.note }];
     case "particular":
       return [
-        availability,
         suitableFor,
-        { label: "Watering", value: product.care.watering },
-        { label: "Sunlight", value: product.care.light },
-        { label: "Soil", value: product.care.soil },
+        { label: "Watering", value: plant.care.watering },
+        { label: "Sunlight", value: plant.care.light },
+        { label: "Soil", value: plant.care.soil },
         {
           label: "Care recommendation",
-          value: product.care.warnings.join(" "),
+          value: plant.care.warnings.join(" "),
         },
       ];
     default: {
-      const unhandled: never = product.care;
+      const unhandled: never = plant.care;
       return unhandled;
     }
   }
