@@ -89,7 +89,7 @@ export const products: readonly Product[] = [
     summary: "Soil for planting and repotting.",
     description:
       "Listed for planting and repotting. Ask Ama which soil mix is available and whether it is suitable for your plant.",
-    // TODO(confirm with Ama): Confirm this week's stock and whether package sizes or weights are available.
+    // TODO(confirm with Ama): Confirm regular restocking, this week's stock, and whether package sizes or weights are available.
     availability: { kind: "regular", inStockThisWeek: false },
     pricing: { kind: "single", cedis: 10 },
   },
