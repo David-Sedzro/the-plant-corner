@@ -1,19 +1,40 @@
 import {
   categories,
   categoryName,
-  detailsHeading,
   findProduct,
   formatPrice,
   imageUrl,
   isInSeasonNow,
+  plantFacts,
+  plantSeasons,
   priceLabel,
-  productFacts,
   startingPrice,
   stockBadge,
+  stockNote,
 } from "../lib/product-catalog";
 import { products } from "../data/products";
 import { createTextElement, findElement } from "../lib/page-elements";
-import type { CategoryId, Product } from "../types/catalogue";
+import type {
+  CategoryId,
+  OneOff,
+  Plant,
+  Product,
+  Regular,
+  Seasonal,
+} from "../types/catalogue";
+
+/** The "In stock" / "Out of stock" / "Sold" pill, on a card or a product page. */
+function createStockBadge(
+  availability: Regular | Seasonal | OneOff,
+  className: string,
+): HTMLElement {
+  const stock = stockBadge(availability);
+  const badge = createTextElement("p", className, stock.text);
+  badge.classList.add(
+    stock.available ? `${className}--available` : `${className}--unavailable`,
+  );
+  return badge;
+}
 
 function createProductCard(product: Product): HTMLElement {
   const card = document.createElement("article");
@@ -29,16 +50,10 @@ function createProductCard(product: Product): HTMLElement {
   image.className = "product-card__image";
   image.loading = "lazy";
   image.decoding = "async";
-  const stock = stockBadge(product.availability);
-  const badge = createTextElement("p", "product-card__stock", stock.text);
-  badge.classList.add(
-    stock.available
-      ? "product-card__stock--available"
-      : "product-card__stock--unavailable",
-  );
+
   const badges = document.createElement("div");
   badges.className = "product-card__badges";
-  badges.append(badge);
+  badges.append(createStockBadge(product.availability, "product-card__stock"));
 
   if (isInSeasonNow(product.availability)) {
     badges.append(
@@ -64,6 +79,52 @@ function createProductCard(product: Product): HTMLElement {
 
   card.append(imageWrapper, body);
   return card;
+}
+
+/** A titled block on a product page, such as "Plant season" or "Care". */
+function createDetailSection(heading: string): HTMLElement {
+  const section = document.createElement("div");
+  section.className = "product-detail__section";
+  section.append(
+    createTextElement("h3", "product-detail__section-title", heading),
+  );
+  return section;
+}
+
+/** One tag per season Ama has the plant in: both for regular stock, one if seasonal. */
+function createSeasonSection(availability: Regular | Seasonal): HTMLElement {
+  const section = createDetailSection("Plant season");
+  const list = document.createElement("ul");
+  list.className = "product-detail__chips";
+  for (const { season, label } of plantSeasons(availability)) {
+    list.append(
+      createTextElement(
+        "li",
+        `product-detail__season product-detail__season--${season}`,
+        label,
+      ),
+    );
+  }
+  section.append(list);
+  return section;
+}
+
+/** Where the plant can live and how to look after it, in one panel. */
+function createCareSection(plant: Plant): HTMLElement {
+  const section = createDetailSection("Care and suitability");
+  const facts = document.createElement("dl");
+  facts.className = "product-detail__facts";
+  for (const { label, value } of plantFacts(plant)) {
+    const fact = document.createElement("div");
+    fact.className = "product-detail__fact";
+    fact.append(
+      createTextElement("dt", "", label),
+      createTextElement("dd", "", value),
+    );
+    facts.append(fact);
+  }
+  section.append(facts);
+  return section;
 }
 
 function createProductDetail(product: Product): HTMLElement {
@@ -92,7 +153,15 @@ function createProductDetail(product: Product): HTMLElement {
   const title = createTextElement("h2", "product-detail__title", product.name);
   title.id = titleId;
 
+  const meta = document.createElement("div");
+  meta.className = "product-detail__meta";
+  meta.append(
+    createTextElement("p", "product-detail__price", priceLabel(product)),
+    createStockBadge(product.availability, "product-detail__stock"),
+  );
+
   const content = document.createElement("div");
+  content.className = "product-detail__content";
   content.append(
     createTextElement(
       "p",
@@ -100,26 +169,37 @@ function createProductDetail(product: Product): HTMLElement {
       categoryName(product.category),
     ),
     title,
-    createTextElement("p", "product-detail__price", priceLabel(product)),
-    createTextElement("p", "product-detail__description", product.description),
+    meta,
     createTextElement(
-      "h3",
-      "product-detail__section-title",
-      detailsHeading(product),
+      "p",
+      "product-detail__stock-note",
+      stockNote(product.availability),
     ),
+    createTextElement("p", "product-detail__description", product.description),
   );
 
-  const facts = document.createElement("dl");
-  facts.className = "product-detail__facts";
-  for (const { label, value } of productFacts(product)) {
-    const fact = document.createElement("div");
-    fact.append(
-      createTextElement("dt", "", label),
-      createTextElement("dd", "", value),
-    );
-    facts.append(fact);
+  if (product.category === "houseplants") {
+    // A one-off is a single plant, so seasons do not apply to it.
+    if (product.availability.kind !== "one-off") {
+      content.append(createSeasonSection(product.availability));
+    }
+    content.append(createCareSection(product));
+  } else if (product.pricing.kind === "by-size") {
+    const sizes = createDetailSection("Sizes");
+    const list = document.createElement("ul");
+    list.className = "product-detail__chips";
+    for (const size of product.pricing.sizes) {
+      list.append(
+        createTextElement(
+          "li",
+          "product-detail__chip",
+          `${size.label} · ${formatPrice(size.cedis)}`,
+        ),
+      );
+    }
+    sizes.append(list);
+    content.append(sizes);
   }
-  content.append(facts);
 
   const backLink = document.createElement("a");
   backLink.className = "btn btn--outline product-detail__back";
