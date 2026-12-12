@@ -5,6 +5,7 @@ import {
   findProduct,
   formatPrice,
   imageUrl,
+  isInSeasonNow,
   priceLabel,
   productFacts,
   startingPrice,
@@ -35,7 +36,16 @@ function createProductCard(product: Product): HTMLElement {
       ? "product-card__stock--available"
       : "product-card__stock--unavailable",
   );
-  imageWrapper.append(image, badge);
+  const badges = document.createElement("div");
+  badges.className = "product-card__badges";
+  badges.append(badge);
+
+  if (isInSeasonNow(product.availability)) {
+    badges.append(
+      createTextElement("p", "product-card__season", "In season now"),
+    );
+  }
+  imageWrapper.append(image, badges);
 
   const body = document.createElement("div");
   body.className = "product-card__body";
