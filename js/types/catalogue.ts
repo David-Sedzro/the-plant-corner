@@ -3,7 +3,7 @@
 export type CategoryId = "houseplants" | "pots-planters" | "soil-accessories";
 
 export type PlantId =
-  "snake-plant" | "money-tree" | "poinsettia" | "tall-monstera";
+  "snake-plant" | "money-tree" | "poinsettia" | "tall-fiddle-leaf-fig";
 export type PotId = "pots-planters";
 export type SoilId = "potting-soil";
 
