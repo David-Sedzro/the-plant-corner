@@ -1,4 +1,4 @@
-import plantCareData from "../data/plant-care.json";
+import plantCareData from "../data/care/plant-care.js";
 import defaultPlantIllustration from "../../images/plant-care-illustration.svg";
 
 // The JSON stores image paths (e.g. "symptoms/roots-out-bottom.jpg"), so load

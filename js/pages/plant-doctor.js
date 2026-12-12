@@ -1,4 +1,4 @@
-import plantCareData from "../data/plant-care.json";
+import plantCareData from "../data/care/plant-care.js";
 import {
   formatPrice,
   getProductById,
