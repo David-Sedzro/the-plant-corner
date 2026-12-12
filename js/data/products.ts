@@ -12,9 +12,7 @@ export const products: readonly Product[] = [
     summary: "Indoor plants.",
     description: "Snake Plant for indoor spaces.",
     cedis: 25,
-    // TODO(confirm with Ama): Confirm availability, restocking, seasonal status, and this week's stock.
     availability: { kind: "regular", inStockThisWeek: false },
-    // TODO(confirm with Ama): Confirm whether the detailed care notes indicate a particular care level.
     care: {
       level: "particular",
       watering:
@@ -41,9 +39,7 @@ export const products: readonly Product[] = [
     description:
       "Add greenery to patios, balconies, and gardens. Outdoor plants have different care needs, so adjust watering and placement to the plant and local conditions.",
     cedis: 15,
-    // TODO(confirm with Ama): Confirm availability, restocking, seasonal status, and this week's stock.
     availability: { kind: "regular", inStockThisWeek: false },
-    // TODO(confirm with Ama): Confirm whether the broad care notes indicate a particular care level.
     care: {
       level: "particular",
       watering:
@@ -56,7 +52,6 @@ export const products: readonly Product[] = [
       ],
     },
     careGuide: "houseplants",
-    // TODO(confirm with Ama): Resolve the indoor-only shop summary versus indoor/outdoor display category and outdoor detail description.
     placement: ["indoor", "outdoor"],
   },
   {
@@ -74,7 +69,6 @@ export const products: readonly Product[] = [
     summary: "3 set Tile Pot for your plants.",
     description:
       "Find a planter for your plant and space. The catalogue image is illustrative; ask Ama about the specific pots currently available.",
-    // TODO(confirm with Ama): Confirm stock/restocking status, whether this is one-off or seasonal, and available sizes.
     availability: { kind: "regular", inStockThisWeek: false },
     pricing: { kind: "single", cedis: 15 },
   },
@@ -89,7 +83,6 @@ export const products: readonly Product[] = [
     summary: "Soil for planting and repotting.",
     description:
       "Listed for planting and repotting. Ask Ama which soil mix is available and whether it is suitable for your plant.",
-    // TODO(confirm with Ama): Confirm regular restocking, this week's stock, and whether package sizes or weights are available.
     availability: { kind: "regular", inStockThisWeek: false },
     pricing: { kind: "single", cedis: 10 },
   },
