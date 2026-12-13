@@ -20,9 +20,36 @@ if (carouselToggle && hero) {
   });
 }
 
-const contactForm = document.querySelector(".contact-form");
+// Finds an element and checks it is the kind the code needs, instead of trusting the selector.
+function findElement<T extends Element>(
+  root: ParentNode,
+  selector: string,
+  kind: new () => T,
+): T | null {
+  const found = root.querySelector(selector);
+  return found instanceof kind ? found : null;
+}
 
-async function submitToWeb3Forms(form) {
+// Web3Forms is outside our code, so its reply is checked before it is trusted.
+function readWeb3FormsReply(reply: unknown): {
+  success: boolean;
+  message: string | undefined;
+} {
+  if (typeof reply !== "object" || reply === null) {
+    return { success: false, message: undefined };
+  }
+  return {
+    success: "success" in reply && reply.success === true,
+    message:
+      "message" in reply && typeof reply.message === "string"
+        ? reply.message
+        : undefined,
+  };
+}
+
+const contactForm = findElement(document, ".contact-form", HTMLFormElement);
+
+async function submitToWeb3Forms(form: HTMLFormElement): Promise<void> {
   const response = await fetch(form.action, {
     method: "POST",
     body: new FormData(form),
@@ -30,7 +57,7 @@ async function submitToWeb3Forms(form) {
       Accept: "application/json",
     },
   });
-  let result;
+  let result: unknown;
   try {
     result = await response.json();
   } catch {
@@ -39,16 +66,26 @@ async function submitToWeb3Forms(form) {
     );
   }
 
-  if (!response.ok || !result?.success) {
+  const reply = readWeb3FormsReply(result);
+  if (!response.ok || !reply.success) {
     throw new Error(
-      result?.message || `Web3Forms request failed (${response.status}).`,
+      reply.message || `Web3Forms request failed (${response.status}).`,
     );
   }
 }
 
-function handleFormSubmission(form, status, successMessage, beforeSubmit) {
-  const submitButton = form.querySelector('button[type="submit"]');
-  const initialButtonText = submitButton?.textContent;
+function handleFormSubmission(
+  form: HTMLFormElement,
+  status: HTMLElement | null,
+  successMessage: string,
+  beforeSubmit?: () => void,
+): void {
+  const submitButton = findElement(
+    form,
+    'button[type="submit"]',
+    HTMLButtonElement,
+  );
+  const initialButtonText = submitButton?.textContent ?? "";
   let isSubmitting = false;
 
   form.addEventListener("submit", async (event) => {
@@ -108,7 +145,7 @@ function handleFormSubmission(form, status, successMessage, beforeSubmit) {
 if (contactForm) {
   handleFormSubmission(
     contactForm,
-    contactForm.querySelector(".contact-form__status"),
+    findElement(contactForm, ".contact-form__status", HTMLElement),
     "Thanks! Your message has been sent to Ama.",
   );
 }
@@ -117,11 +154,19 @@ const newsletterEmailPattern =
   /^[^\s@]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/;
 
 document.querySelectorAll(".newsletter-form").forEach((newsletterForm) => {
-  const newsletterStatus = newsletterForm.querySelector(
+  if (!(newsletterForm instanceof HTMLFormElement)) {
+    return;
+  }
+
+  const newsletterStatus = findElement(
+    newsletterForm,
     ".newsletter-form__status",
+    HTMLElement,
   );
-  const newsletterEmailInput = newsletterForm.querySelector(
+  const newsletterEmailInput = findElement(
+    newsletterForm,
     'input[type="email"]',
+    HTMLInputElement,
   );
 
   if (!newsletterEmailInput) {
@@ -129,8 +174,10 @@ document.querySelectorAll(".newsletter-form").forEach((newsletterForm) => {
     return;
   }
 
-  const newsletterConsentInput = newsletterForm.querySelector(
+  const newsletterConsentInput = findElement(
+    newsletterForm,
     'input[name="consent"]',
+    HTMLInputElement,
   );
 
   const validateNewsletterConsent = () => {
