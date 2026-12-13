@@ -15,8 +15,7 @@
     "noEmit": true,
     "skipLibCheck": true,
 
-    "allowJs": true,
-    "checkJs": false
+    "allowJs": false
   },
-  "include": ["js", "vite.config.js"]
+  "include": ["js"]
 }
