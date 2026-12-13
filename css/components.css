@@ -909,11 +909,52 @@ html.js .site-header__theme-toggle {
   background-color: var(--color-surface);
 }
 
+.shop-results .product-card__favorite {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target-min);
+  min-height: var(--touch-target-min);
+  padding: var(--space-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.favorite-toggle[aria-pressed="true"] {
+  color: var(--color-text-inverse);
+  background-color: var(--color-primary);
+}
+
+.favorite-toggle:hover {
+  color: var(--color-text-inverse);
+  background-color: var(--color-primary-dark);
+}
+
+.favorite-toggle[aria-pressed="true"] .icon {
+  fill: currentColor;
+}
+
+.favorite-status {
+  margin-bottom: var(--space-md);
+  color: var(--color-error);
+  font-size: var(--font-size-small);
+}
+
 /* Badges on the photo: pills, each with a coloured status dot. */
 .shop-results .product-card__badges {
   position: absolute;
   top: var(--space-xs);
-  right: var(--space-xs);
+  right: calc(var(--space-xs) + var(--touch-target-min) + var(--space-xs));
   left: var(--space-xs);
   display: flex;
   flex-wrap: wrap;
