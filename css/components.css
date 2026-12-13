@@ -1141,6 +1141,12 @@ html.js .site-header__theme-toggle {
   margin-bottom: var(--space-2xs);
 }
 
+.product-detail__favorite {
+  flex-basis: 100%;
+  gap: var(--space-xs);
+  cursor: pointer;
+}
+
 .product-detail__price {
   margin: 0;
   color: var(--color-text-primary);
