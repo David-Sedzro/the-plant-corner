@@ -1,4 +1,5 @@
-// Ama's Plant Corner — script.js
+// Ama's Plant Corner — script.ts
+import { findElement } from "./lib/page-elements";
 
 // === SECTION 0: Hero background carousel pause/play (WCAG 2.2.2 Pause, Stop, Hide) ===
 const carouselToggle = document.getElementById("carousel-toggle");
@@ -20,16 +21,6 @@ if (carouselToggle && hero) {
   });
 }
 
-// Finds an element and checks it is the kind the code needs, instead of trusting the selector.
-function findElement<T extends Element>(
-  root: ParentNode,
-  selector: string,
-  kind: new () => T,
-): T | null {
-  const found = root.querySelector(selector);
-  return found instanceof kind ? found : null;
-}
-
 // Web3Forms is outside our code, so its reply is checked before it is trusted.
 function readWeb3FormsReply(reply: unknown): {
   success: boolean;
@@ -47,7 +38,7 @@ function readWeb3FormsReply(reply: unknown): {
   };
 }
 
-const contactForm = findElement(document, ".contact-form", HTMLFormElement);
+const contactForm = findElement(".contact-form", HTMLFormElement);
 
 async function submitToWeb3Forms(form: HTMLFormElement): Promise<void> {
   const response = await fetch(form.action, {
@@ -81,9 +72,9 @@ function handleFormSubmission(
   beforeSubmit?: () => void,
 ): void {
   const submitButton = findElement(
-    form,
     'button[type="submit"]',
     HTMLButtonElement,
+    form,
   );
   const initialButtonText = submitButton?.textContent ?? "";
   let isSubmitting = false;
@@ -145,7 +136,7 @@ function handleFormSubmission(
 if (contactForm) {
   handleFormSubmission(
     contactForm,
-    findElement(contactForm, ".contact-form__status", HTMLElement),
+    findElement(".contact-form__status", HTMLElement, contactForm),
     "Thanks! Your message has been sent to Ama.",
   );
 }
@@ -159,14 +150,14 @@ document.querySelectorAll(".newsletter-form").forEach((newsletterForm) => {
   }
 
   const newsletterStatus = findElement(
-    newsletterForm,
     ".newsletter-form__status",
     HTMLElement,
+    newsletterForm,
   );
   const newsletterEmailInput = findElement(
-    newsletterForm,
     'input[type="email"]',
     HTMLInputElement,
+    newsletterForm,
   );
 
   if (!newsletterEmailInput) {
@@ -175,9 +166,9 @@ document.querySelectorAll(".newsletter-form").forEach((newsletterForm) => {
   }
 
   const newsletterConsentInput = findElement(
-    newsletterForm,
     'input[name="consent"]',
     HTMLInputElement,
+    newsletterForm,
   );
 
   const validateNewsletterConsent = () => {

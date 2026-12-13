@@ -12,11 +12,15 @@ export function createTextElement<K extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
-/** Finds an element and checks it is the kind the code expects, instead of assuming. */
+/**
+ * Finds an element and checks it is the kind the code expects, instead of assuming.
+ * Searches the whole page unless a narrower root, such as one form, is given.
+ */
 export function findElement<T extends Element>(
   selector: string,
   type: { new (): T },
+  root: ParentNode = document,
 ): T | null {
-  const element = document.querySelector(selector);
+  const element = root.querySelector(selector);
   return element instanceof type ? element : null;
 }
