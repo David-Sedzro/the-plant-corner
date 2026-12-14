@@ -268,6 +268,21 @@ const categoryAliases: Readonly<Record<string, CategoryId>> = {
   plants: "houseplants",
 };
 
+function normalizeCategory(value: string | null): "all" | CategoryId | null {
+  if (value === null) {
+    return null;
+  }
+
+  const normalized = value.trim().toLowerCase();
+  if (normalized === "all") {
+    return "all";
+  }
+  if (categoryAliases[normalized]) {
+    return categoryAliases[normalized];
+  }
+  return categories.find((category) => category.id === normalized)?.id ?? null;
+}
+
 function setUpShop(shopGrid: Element): void {
   const shopSearch = findElement(".shop-search input", HTMLInputElement);
   const shopCategory = findElement(
@@ -326,13 +341,8 @@ function setUpShop(shopGrid: Element): void {
   const requestedCategory = new URLSearchParams(window.location.search).get(
     "category",
   );
-  const normalizedCategory = requestedCategory
-    ? (categoryAliases[requestedCategory.toLowerCase()] ?? requestedCategory)
-    : null;
-  const hasValidRequestedCategory =
-    normalizedCategory !== null &&
-    (normalizedCategory === "all" ||
-      categories.some((category) => category.id === normalizedCategory));
+  const normalizedCategory = normalizeCategory(requestedCategory);
+  const hasValidRequestedCategory = normalizedCategory !== null;
 
   if (hasValidRequestedCategory) {
     shopCategory.value = normalizedCategory;
