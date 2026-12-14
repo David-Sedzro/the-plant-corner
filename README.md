@@ -1,16 +1,19 @@
-# Ama's Plant Corner — Applied JavaScript (EE04)
+# Ama's Plant Corner
 
-Ama's Plant Corner is a multi-page plant shop website for customers in Accra. This applied-JavaScript project adds working shop filters, Web3Forms contact and newsletter submissions, a plant recommendation quiz, and interactive plant-care tools.
+Ama's Plant Corner is a multi-page website for a small plant shop in Accra. Customers can browse plants, pots and soil, reserve items to collect from the shop, and get help choosing and caring for their plants. The site is written in TypeScript and built with Vite.
 
 **Repository:** [David-Sedzro/the-plant-corner](https://github.com/David-Sedzro/the-plant-corner)
 
 ## Features
 
-- **Shop and favorites:** Search products, filter by category, and set a minimum price. Save products with the heart button; favorites persist in browser storage and use the shared product catalogue.
-- **Contact and newsletter forms:** The contact form and shared footer signup submit to Web3Forms. Browser validation checks required fields, email addresses, phone numbers, and newsletter consent. Sending, success, and failure messages are announced through status regions; failed contact submissions include Ama's phone number as an alternative.
-- **Plant recommendation quiz:** Five questions cover sunlight, watering habits, experience, placement, and budget. The results rank available plants and explain the match, using the shared product catalogue.
-- **Plant care:** The Plant Doctor helps customers identify common problems, while the searchable care guide provides practical advice and product links.
-- **Theme preference:** Visitors can choose a light or dark theme, and their selection is saved for later visits.
+- **Shop:** Search products, filter by category and set a minimum price. Each product shows whether it is in the shop this week, which season it is around in, and when it is one of a kind.
+- **Reserve for pickup:** On an in-stock product, customers pick a date and time slot and send a pickup request to Ama.
+- **Your basket:** Lists the customer's pickup requests and saved products. A request can be cancelled until its pickup slot starts and disappears after the pickup date. The header basket shows how many requests are open.
+- **Saved products:** The heart button saves a product to the basket page for later.
+- **Contact and newsletter forms:** Both send to Web3Forms, check the details first, and show a clear message when sending works or fails.
+- **Plant quiz:** Five questions about light, watering, experience, placement and budget suggest plants from the shop and explain each match.
+- **Plant care:** The Plant Doctor helps customers find the likely cause of a problem, and the searchable care guide gives practical advice with links to products.
+- **Light and dark theme:** The visitor's choice is saved for later visits.
 
 ## Run locally
 
@@ -19,61 +22,41 @@ npm ci
 npm run dev
 ```
 
-Useful checks and build commands:
+Checks and build:
 
 ```bash
-npm run lint
-npm run format:check
-npm run build
-npm run preview
+npm run check     # type check, lint and formatting
+npm run build     # type check, then build into dist/
+npm run preview   # serve the built site
 ```
+
+A pre-commit hook runs lint-staged and the type check, and CI runs lint, formatting and the build on every push and pull request. Pushes to `main` deploy to GitHub Pages.
 
 ## Project structure
 
 ```text
 .
-├── css/
-│   ├── components.css
-│   ├── layout.css
-│   ├── newsletter.css
-│   ├── plant-quiz.css
-│   ├── styles.css
-│   └── tokens.css
-├── docs/
-│   └── ee04/
-│       └── write-up.md
-├── images/
+├── css/                  # tokens.css holds the design tokens
+├── docs/                 # write-ups and audits
 ├── js/
-│   ├── data/
-│   │   ├── plant-care.json
-│   │   ├── plant-quiz.json
-│   │   ├── product-catalog.js
-│   │   ├── products.ts
-│   │   └── types.ts
-│   ├── pages/
-│   │   ├── care-guide.js
-│   │   └── plant-doctor.js
-│   ├── plant-quiz.js
-│   ├── plant-recommendations.js
-│   ├── products.js
-│   ├── script.js
-│   └── theme.js
-├── partials/
-│   ├── footer.html
-│   └── header.html
-├── public/
-│   └── images/
-├── care-tips.html
+│   ├── data/             # products, plant care and quiz data
+│   ├── lib/              # shared code: catalogue, forms, favorites, pickup requests
+│   ├── pages/            # one script per page
+│   ├── types/            # the data model
+│   ├── script.ts         # header basket, hero carousel and forms
+│   └── theme.ts
+├── partials/             # shared header and footer
+├── public/images/
 ├── index.html
-├── plant-quiz.html
-├── product-details.html
 ├── shop.html
-├── package.json
+├── product-details.html
+├── favorites.html        # Your Basket
+├── plant-quiz.html
+├── care-tips.html
+├── tsconfig.json
 └── vite.config.js
 ```
 
-## My improvement: plant recommendations
+## Further reading
 
-The shop links to a standalone quiz for customers who are unsure which plant will suit their home and routine. It scores answers against plant profiles, ranks the matching products, and gives reasons for each recommendation. The quiz uses the same catalogue as the shop, so recommendations link to real product details without duplicating product data.
-
-The quiz is a guide rather than a botanical assessment: its scores are authored in the quiz data and it cannot inspect a customer's space. The implementation and the reasoning behind the improvement are documented in the [EE04 write-up](docs/ee04/write-up.md); the feature was introduced in [PR #13](https://github.com/David-Sedzro/the-plant-corner/pull/13).
+- [TypeScript write-up](docs/ee05/write-up.md): how the site moved to TypeScript and why the data model is shaped the way it is.
