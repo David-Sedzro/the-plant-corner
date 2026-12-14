@@ -48,7 +48,8 @@ npm run preview
 │   │   ├── plant-care.json
 │   │   ├── plant-quiz.json
 │   │   ├── product-catalog.js
-│   │   └── products.json
+│   │   ├── products.ts
+│   │   └── types.ts
 │   ├── pages/
 │   │   ├── care-guide.js
 │   │   └── plant-doctor.js
