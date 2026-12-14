@@ -1,4 +1,5 @@
 export const favoritesStorageKey = "amas-plant-corner-favorites";
+export const favoritesChangeEvent = "favoriteschange";
 
 /** Reads the saved product IDs, rejecting malformed browser data explicitly. */
 export function getFavoriteProductIds(): string[] {
@@ -27,6 +28,6 @@ export function toggleFavoriteProduct(productId: string): void {
 
   localStorage.setItem(favoritesStorageKey, JSON.stringify(nextFavorites));
   window.dispatchEvent(
-    new CustomEvent("favoriteschange", { detail: nextFavorites }),
+    new CustomEvent(favoritesChangeEvent, { detail: nextFavorites }),
   );
 }

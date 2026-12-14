@@ -229,40 +229,38 @@ export const plantQuiz: Quiz = {
     },
     {
       catalogueId: "money-tree",
-      difficulty: "Care details vary",
-      sunlight:
-        "The product notes advise matching the plant to available sun, shade, and shelter; confirm the exact variety’s needs with Ama.",
+      difficulty: "Easy-going",
+      sunlight: "Bright, indirect light is best.",
       watering:
-        "Check the soil regularly and water when the top 2–3 cm feels dry; frequency varies with heat, rain, and the plant.",
-      placement:
-        "Listed as an indoor plant; the product details also mention patios and balconies. Confirm the best placement with Ama.",
+        "Water when the top 2–3 cm of soil is dry, then empty the saucer.",
+      placement: "Indoor spaces",
       fitDescription:
-        "A Money Tree currently listed in the shop. Its care and placement notes are broad, so check the exact plant’s needs with Ama.",
+        "An easy-going indoor plant that brings fresh greenery to a bright room.",
       tradeOff:
-        "The catalogue gives general rather than variety-specific care guidance, so confirm its light and placement before choosing.",
+        "It needs bright, indirect light, so check that your room has a suitable spot.",
       scores: {
         sunlight: {
-          low: 2,
-          indirect: 3,
+          low: 1,
+          indirect: 4,
           bright: 3,
-          direct: 2,
+          direct: 1,
         },
         watering: {
-          forget: 1,
+          forget: 2,
           weekly: 3,
           often: 3,
-          regular: 3,
+          regular: 4,
         },
         experience: {
-          beginner: 2,
-          some: 3,
+          beginner: 4,
+          some: 4,
           experienced: 3,
         },
         placement: {
-          bedroom: 2,
-          living: 2,
-          office: 2,
-          outdoor: 3,
+          bedroom: 3,
+          living: 3,
+          office: 3,
+          outdoor: 0,
         },
         budget: {
           "up-to-15": 4,
@@ -273,40 +271,31 @@ export const plantQuiz: Quiz = {
       },
       reasons: {
         sunlight: {
-          low: "The listing asks you to match the plant to your available light; check the exact variety with Ama.",
-          indirect:
-            "The listing advises matching the plant to your available light; confirm its ideal spot with Ama.",
-          bright:
-            "The listing advises matching the plant to your available light; confirm its ideal spot with Ama.",
+          low: "It does best in bright, indirect light, so a dim spot may not provide enough.",
+          indirect: "Bright, indirect light is its ideal spot.",
+          bright: "A bright room suits it; keep it in indirect light.",
           direct:
-            "The listing advises matching the plant to its sun and shelter; confirm direct-sun suitability with Ama.",
+            "Its listing recommends bright, indirect light; check whether your spot suits it.",
         },
         watering: {
-          forget:
-            "It needs soil checks, so it may be less forgiving if watering is often forgotten.",
+          forget: "Check the soil so you can water when the top 2–3 cm is dry.",
           weekly:
-            "Its care notes recommend checking the soil and watering when the top layer dries.",
-          often:
-            "Its care notes call for regular soil checks, which fits a hands-on routine.",
+            "A weekly check-in can help you water when the top 2–3 cm of soil is dry.",
+          often: "Check the soil and water when the top 2–3 cm feels dry.",
           regular:
-            "Its care notes call for regular soil checks, which fits your routine.",
+            "Its soil can be checked regularly and watered when the top 2–3 cm is dry.",
         },
         experience: {
-          beginner:
-            "You can start with it, but the catalogue’s broad care notes make it worth asking Ama for variety-specific tips.",
-          some: "Your experience can help with its flexible, soil-check-based care.",
-          experienced:
-            "Its care notes leave room for an attentive plant parent to adjust to local conditions.",
+          beginner: "Its easy-going care makes it a welcoming first plant.",
+          some: "Its straightforward care suits the experience you already have.",
+          experienced: "You can enjoy it without a demanding care routine.",
         },
         placement: {
-          bedroom:
-            "It is listed as an indoor plant, but confirm the best spot for this particular plant with Ama.",
-          living:
-            "It is listed as an indoor plant, but confirm the best spot for this particular plant with Ama.",
-          office:
-            "It is listed as an indoor plant, but confirm the best spot for this particular plant with Ama.",
+          bedroom: "It’s suited to an indoor bedroom spot.",
+          living: "It’s suited to an indoor living space.",
+          office: "It’s suited to an indoor workspace.",
           outdoor:
-            "The product details mention patios and balconies; ask Ama about the best sheltered spot.",
+            "It is listed for indoor spaces, so it may not suit an exposed outdoor spot.",
         },
         budget: {
           "up-to-15": "Its current shop price of GH₵ 15 fits your budget.",

@@ -91,7 +91,7 @@ export function handleFormSubmission(
       submitButton.setAttribute("aria-busy", "true");
       submitButton.textContent = "Sending…";
     }
-    status.textContent = "Sending your details...";
+    status.textContent = "Sending your details…";
     status.hidden = false;
 
     try {

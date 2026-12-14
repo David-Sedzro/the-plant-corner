@@ -1,6 +1,6 @@
 # EE03: Development environment setup
 
-This project uses npm for dependency management and Vite for local development and production builds. ESLint checks JavaScript, Prettier maintains consistent formatting, Husky and lint-staged run checks for staged files, and GitHub Actions validates changes in CI.
+This project uses npm for dependency management and Vite for local development and production builds. ESLint checks JavaScript and TypeScript, Prettier maintains consistent formatting, Husky and lint-staged run checks for staged files, and GitHub Actions validates changes in CI.
 
 ## Prerequisites
 
@@ -49,7 +49,7 @@ Open the local URL printed by Vite, usually `http://localhost:5173`.
 
 ### ESLint
 
-`eslint.config.js` configures ESLint for the project's JavaScript files.
+`eslint.config.js` configures ESLint for JavaScript and TypeScript, including TypeScript-specific rules.
 
 ### Prettier
 
@@ -57,15 +57,16 @@ Prettier maintains consistent formatting. `.prettierignore` identifies files tha
 
 ## npm scripts
 
-| Command                | Purpose                                        |
-| ---------------------- | ---------------------------------------------- |
-| `npm run dev`          | Start the Vite development server.             |
-| `npm run build`        | Create the production build in `dist/`.        |
-| `npm run preview`      | Preview the production build locally.          |
-| `npm run lint`         | Run ESLint across the project.                 |
-| `npm run format:check` | Check whether files match Prettier formatting. |
-| `npm run format`       | Format the project with Prettier.              |
-| `npm run check`        | Run linting and the Prettier check.            |
+| Command                | Purpose                                          |
+| ---------------------- | ------------------------------------------------ |
+| `npm run dev`          | Start the Vite development server.               |
+| `npm run build`        | Create the production build in `dist/`.          |
+| `npm run preview`      | Preview the production build locally.            |
+| `npm run lint`         | Run ESLint across the project.                   |
+| `npm run typecheck`    | Check TypeScript types without emitting files.   |
+| `npm run format:check` | Check whether files match Prettier formatting.   |
+| `npm run format`       | Format the project with Prettier.                |
+| `npm run check`        | Run the type check, linting, and Prettier check. |
 
 Run the following before creating a pull request:
 
@@ -78,7 +79,7 @@ npm run build
 
 Husky installs the Git hooks during npm installation.
 
-The pre-commit hook runs `lint-staged`, which applies ESLint and Prettier fixes to staged JavaScript files and Prettier to staged HTML, CSS, JSON, and Markdown files.
+The pre-commit hook runs `lint-staged`, which applies ESLint and Prettier fixes to staged JavaScript and TypeScript files and Prettier to staged HTML, CSS, JSON, and Markdown files.
 
 To run the staged-file checks manually:
 
