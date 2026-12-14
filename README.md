@@ -6,7 +6,7 @@ Ama's Plant Corner is a multi-page plant shop website for customers in Accra. Th
 
 ## Features
 
-- **Shop:** Search products, filter by category, and set a minimum price. Product information is kept in one catalogue and reused by the shop, product details, and plant quiz.
+- **Shop and favorites:** Search products, filter by category, and set a minimum price. Save products with the heart button; favorites persist in browser storage and use the shared product catalogue.
 - **Contact and newsletter forms:** The contact form and shared footer signup submit to Web3Forms. Browser validation checks required fields, email addresses, phone numbers, and newsletter consent. Sending, success, and failure messages are announced through status regions; failed contact submissions include Ama's phone number as an alternative.
 - **Plant recommendation quiz:** Five questions cover sunlight, watering habits, experience, placement, and budget. The results rank available plants and explain the match, using the shared product catalogue.
 - **Plant care:** The Plant Doctor helps customers identify common problems, while the searchable care guide provides practical advice and product links.
