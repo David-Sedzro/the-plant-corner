@@ -14,6 +14,7 @@ import {
   stockNote,
 } from "../lib/product-catalog";
 import {
+  favoritesChangeEvent,
   favoritesStorageKey,
   getFavoriteProductIds,
   toggleFavoriteProduct,
@@ -855,7 +856,7 @@ function setUpFavoritesControls(): void {
     }
   });
 
-  window.addEventListener("favoriteschange", (event) => {
+  window.addEventListener(favoritesChangeEvent, (event) => {
     if (!(event instanceof CustomEvent) || !isFavoriteIdList(event.detail)) {
       return;
     }
