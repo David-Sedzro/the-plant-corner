@@ -40,6 +40,216 @@
             <p>Please enable JavaScript to view product details.</p>
           </noscript>
         </div>
+
+        <!-- Opened by the "Reserve for pickup" button, which shop.ts adds only
+             for a product Ama can sell now. -->
+        <dialog
+          class="pickup-dialog"
+          id="pickup-request"
+          aria-labelledby="pickup-request-title"
+        >
+          <div class="pickup-dialog__header">
+            <h2 id="pickup-request-title">Reserve for pickup</h2>
+            <button
+              class="pickup-dialog__close"
+              type="button"
+              aria-label="Close"
+            >
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="pickup-dialog__product"></div>
+          <p class="pickup-dialog__intro">
+            Tell Ama what you'd like and when you'll come. She'll set it aside
+            and call you to confirm. You pay when you collect it at the shop.
+          </p>
+
+          <form
+            class="form pickup-form"
+            method="post"
+            action="https://api.web3forms.com/submit"
+          >
+            <!-- Filled by shop.ts: the key is pickupAccessKey in js/lib/pickup-requests.ts,
+                 which the basket page also uses to send cancellations. -->
+            <input type="hidden" name="access_key" />
+            <input type="hidden" name="subject" value="Pickup request" />
+            <!-- A new code for each request, so Ama can match a cancellation to it. -->
+            <input type="hidden" name="reference" />
+            <input type="hidden" name="product" />
+            <input type="hidden" name="product_page" />
+            <!-- Spam trap for Web3Forms: hidden from people and screen readers; bots tick it. -->
+            <input
+              type="checkbox"
+              name="botcheck"
+              aria-label="Leave this box empty"
+              hidden
+              tabindex="-1"
+              autocomplete="off"
+            />
+            <p>
+              Fields marked with an asterisk (<span
+                class="required-indicator"
+                aria-hidden="true"
+                >*</span
+              >) are required.
+            </p>
+
+            <fieldset
+              class="pickup-form__choice-group pickup-form__size-group"
+              hidden
+            >
+              <legend class="form-group__label">
+                Size
+                <span class="required-indicator" aria-hidden="true">*</span>
+              </legend>
+              <div class="pickup-form__choices pickup-form__sizes"></div>
+            </fieldset>
+
+            <div class="form-group">
+              <label class="form-group__label" for="pickup-quantity"
+                >Quantity
+                <span class="required-indicator" aria-hidden="true"
+                  >*</span
+                ></label
+              >
+              <input
+                class="form-group__input"
+                type="number"
+                id="pickup-quantity"
+                name="quantity"
+                min="1"
+                step="1"
+                value="1"
+                inputmode="numeric"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-group__label" for="pickup-date"
+                >When will you come?
+                <span class="required-indicator" aria-hidden="true"
+                  >*</span
+                ></label
+              >
+              <!-- Same hours as partials/footer.html. Change both together. -->
+              <p class="form-group__hint" id="pickup-date-hint">
+                Open Monday to Saturday, 8am–6pm. Closed on Sundays.
+              </p>
+              <input
+                class="form-group__input"
+                type="date"
+                id="pickup-date"
+                name="pickup_date"
+                aria-describedby="pickup-date-hint pickup-date-error"
+                required
+              />
+              <p
+                class="form-group__error"
+                id="pickup-date-error"
+                role="alert"
+                hidden
+              ></p>
+            </div>
+
+            <!-- Inside the opening hours in partials/footer.html (Monday–Saturday,
+                 8:00am–6:00pm). Change both together. data-starts-at and
+                 data-ends-at are the hours (24-hour clock) the time starts and
+                 ends: shop.ts greys a time out once it has passed today, and a
+                 request can be cancelled online until its time starts. -->
+            <fieldset class="pickup-form__choice-group">
+              <legend class="form-group__label">
+                What time?
+                <span class="required-indicator" aria-hidden="true">*</span>
+              </legend>
+              <div class="pickup-form__choices">
+                <label class="pickup-form__choice">
+                  <input
+                    type="radio"
+                    name="pickup_time"
+                    value="Morning · 8am–12pm"
+                    data-starts-at="8"
+                    data-ends-at="12"
+                    required
+                  />
+                  <span>Morning · 8am–12pm</span>
+                </label>
+                <label class="pickup-form__choice">
+                  <input
+                    type="radio"
+                    name="pickup_time"
+                    value="Afternoon · 12pm–4pm"
+                    data-starts-at="12"
+                    data-ends-at="16"
+                    required
+                  />
+                  <span>Afternoon · 12pm–4pm</span>
+                </label>
+                <label class="pickup-form__choice">
+                  <input
+                    type="radio"
+                    name="pickup_time"
+                    value="Evening · 4pm–6pm"
+                    data-starts-at="16"
+                    data-ends-at="18"
+                    required
+                  />
+                  <span>Evening · 4pm–6pm</span>
+                </label>
+              </div>
+            </fieldset>
+            <div class="form-group">
+              <label class="form-group__label" for="pickup-name"
+                >Your name
+                <span class="required-indicator" aria-hidden="true"
+                  >*</span
+                ></label
+              >
+              <input
+                class="form-group__input"
+                type="text"
+                id="pickup-name"
+                name="name"
+                autocomplete="name"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-group__label" for="pickup-phone"
+                >Phone or WhatsApp
+                <span class="required-indicator" aria-hidden="true"
+                  >*</span
+                ></label
+              >
+              <input
+                class="form-group__input"
+                type="tel"
+                id="pickup-phone"
+                name="phone"
+                autocomplete="tel"
+                inputmode="tel"
+                pattern="(?:0|\+233)[\x20\x2d]?(?:[0-9][\x20\x2d]?){8}[0-9]"
+                title="Enter a 10-digit number starting with 0 or a number starting with +233. Spaces and hyphens are optional."
+                placeholder="0244000000"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-group__label" for="pickup-note"
+                >Note for Ama (optional)</label
+              >
+              <textarea
+                class="form-group__textarea"
+                id="pickup-note"
+                name="note"
+              ></textarea>
+            </div>
+
+            <button class="btn btn--primary" type="submit">
+              Send pickup request
+            </button>
+            <p class="pickup-form__status" role="status" hidden></p>
+          </form>
+        </dialog>
       </div>
     </main>
 

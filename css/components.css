@@ -288,19 +288,6 @@ html.js .site-header__theme-toggle {
   text-decoration-thickness: 0.0625rem;
 }
 
-.site-header__nav-link.site-header__call {
-  min-height: 2.375rem;
-  padding: 0.375rem var(--space-sm);
-  color: var(--color-link);
-  border-radius: var(--radius-md);
-  gap: 0.375rem;
-}
-
-.site-header__nav-link.site-header__call:hover {
-  background-color: var(--color-background);
-  text-decoration: none;
-}
-
 /* Desktop layout */
 @media (min-width: 48em) {
   .site-header__inner {
@@ -330,13 +317,45 @@ html.js .site-header__theme-toggle {
   }
 }
 
+/* Phones: the call link is a phone icon beside the basket, one tap to ring
+   Ama. Bigger screens: not shown in the header (the number is in the footer). */
 @media (max-width: 47.999em) {
+  .site-header__actions > .site-header__call {
+    justify-content: center;
+    width: var(--touch-target-min);
+    height: var(--touch-target-min);
+    min-height: 0;
+    padding: 0;
+    gap: 0;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-transparent);
+    color: var(--color-text-inverse);
+  }
+
+  .site-header__actions > .site-header__call:hover {
+    background-color: var(--color-control-hover);
+  }
+
+  .site-header__actions > .site-header__call .icon {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  /* The link keeps its aria-label, so only the icon shows. */
+  .site-header__actions > .site-header__call span {
+    display: none;
+  }
+}
+
+@media (min-width: 48em) {
   .site-header__actions > .site-header__call {
     display: none;
   }
 }
 
-@media (max-width: 22em) {
+/* Small phones: a smaller logo and tighter gaps keep the logo, call,
+   basket, theme and menu buttons on one row. */
+@media (max-width: 24.5em) {
   .site-header__inner {
     gap: 0;
     padding-inline: var(--space-xs);
@@ -369,7 +388,7 @@ html.js .site-header__theme-toggle {
   }
 }
 
-@media (min-width: 19.5em) and (max-width: 22em) {
+@media (min-width: 19.5em) and (max-width: 24.5em) {
   .site-header__inner {
     flex-wrap: nowrap;
   }
@@ -790,6 +809,8 @@ html.js .site-header__theme-toggle {
 }
 
 .shop-breadcrumb a {
+  display: inline-block;
+  padding-block: var(--space-2xs);
   color: var(--color-text-secondary);
   text-decoration: none;
 }
@@ -864,6 +885,7 @@ html.js .site-header__theme-toggle {
 
 .shop-price-range input {
   width: 100%;
+  min-height: var(--touch-target-min);
   accent-color: var(--color-link);
 }
 
@@ -973,7 +995,7 @@ html.js .site-header__theme-toggle {
     background-color var(--transition-fast);
 }
 
-.favorite-toggle[aria-pressed="true"] {
+.favorite-toggle[data-favorite="true"] {
   color: var(--color-text-inverse);
   background-color: var(--color-primary);
 }
@@ -983,7 +1005,7 @@ html.js .site-header__theme-toggle {
   background-color: var(--color-primary-dark);
 }
 
-.favorite-toggle[aria-pressed="true"] .icon {
+.favorite-toggle[data-favorite="true"] .icon {
   fill: currentColor;
 }
 
@@ -991,6 +1013,204 @@ html.js .site-header__theme-toggle {
   margin-bottom: var(--space-md);
   color: var(--color-error);
   font-size: var(--font-size-small);
+}
+
+/* The Favorites page: pickup requests, then saved products. Built for a
+   phone first, since most of Ama's customers shop on one. */
+/* The number beside a section heading. */
+.favorites-page__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding-inline: var(--space-xs);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.favorites-page__count[hidden] {
+  display: none;
+}
+
+/* No saved products: a quiet box in line with the rest of the page. */
+.favorites-page .shop-results__empty {
+  align-items: flex-start;
+  padding: var(--space-lg) var(--space-md);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  text-align: left;
+}
+
+.pickup-list {
+  margin-bottom: var(--space-xl);
+}
+
+.pickup-list[hidden] {
+  display: none;
+}
+
+.pickup-list__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-h3);
+  line-height: var(--line-height-tight);
+}
+
+/* Space between the heading and the cards, now there is no intro line. */
+.pickup-list > .pickup-list__title {
+  margin-bottom: var(--space-md);
+}
+
+.pickup-list__status {
+  margin-bottom: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  font-size: var(--font-size-small);
+}
+
+.pickup-list__status:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.pickup-list__items {
+  display: grid;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Phone: photo and details side by side, then the cancel row across the full width. */
+.pickup-card {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: var(--space-sm) var(--space-md);
+  align-items: start;
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.pickup-card__image {
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.pickup-card__body {
+  display: grid;
+  gap: var(--space-2xs);
+  justify-items: start;
+}
+
+/* A label, not a confirmation: the site only knows the request was sent.
+   It comes after the name in the page, so it is read second, but shows first. */
+.pickup-card__state {
+  order: -1;
+  padding: var(--space-2xs) var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.pickup-card__heading {
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-normal);
+}
+
+/* Padding takes the link to a 24px tap height (WCAG 2.5.8). */
+.pickup-card__name {
+  display: inline-block;
+  padding-block: var(--space-2xs);
+  color: var(--color-link);
+  font-weight: 600;
+}
+
+.pickup-card__detail,
+.pickup-card__reference,
+.pickup-card__note {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.pickup-card__reference {
+  font-variant-numeric: tabular-nums;
+}
+
+/* "Pickup date:", "Pickup time:" */
+.pickup-card__label {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.pickup-card__actions {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-border);
+}
+
+.pickup-card__cancel {
+  width: 100%;
+  min-height: var(--touch-target-min);
+}
+
+.pickup-card__cancel[aria-busy="true"] {
+  cursor: progress;
+}
+
+/* A darker outline than the shared one, so the button's edge stands out
+   from the white card by at least 3:1 (WCAG 1.4.11). */
+.pickup-card .pickup-card__cancel {
+  border-color: var(--color-text-secondary);
+}
+
+/* Wider screens: a bigger photo, the cancel row under the details, two cards a row. */
+@media (min-width: 36em) {
+  .pickup-card {
+    grid-template-columns: 5rem minmax(0, 1fr);
+  }
+
+  .pickup-card__image {
+    width: 5rem;
+    height: 5rem;
+  }
+
+  .pickup-card__actions {
+    grid-column: 2;
+    justify-items: start;
+  }
+
+  .pickup-card__cancel {
+    width: auto;
+  }
+}
+
+@media (min-width: 48em) {
+  .pickup-list {
+    margin-bottom: var(--space-2xl);
+  }
+
+  .pickup-list__items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Badges on the photo: pills, each with a coloured status dot. */
@@ -1287,6 +1507,206 @@ html.js .site-header__theme-toggle {
   border-color: var(--color-text-secondary);
 }
 
+/* "Reserve for pickup" and "Back to catalogue" side by side; they stack on a narrow screen. */
+.product-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+
+.product-detail__actions .product-detail__back {
+  margin-top: 0;
+}
+
+/* Pickup request pop-up: a centred card, full screen on a phone. */
+.pickup-dialog {
+  width: min(100% - 2 * var(--space-md), 32rem);
+  max-height: calc(100dvh - 2 * var(--space-xl));
+  /* The reset in styles.css sets margin: 0 on everything; auto is what centres a dialog. */
+  margin: auto;
+  padding: var(--space-lg);
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-md);
+}
+
+/* The fallback is for browsers whose ::backdrop cannot read :root tokens. */
+.pickup-dialog::backdrop {
+  background-color: var(--color-card-scrim, rgba(0, 0, 0, 0.6));
+}
+
+@media (max-width: 35.99em) {
+  .pickup-dialog {
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+  }
+}
+
+.pickup-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.pickup-dialog__header h2 {
+  margin: 0;
+  font-size: var(--font-size-h2);
+}
+
+.pickup-dialog__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--color-transparent);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-h2);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pickup-dialog__close:hover {
+  background-color: var(--color-background);
+}
+
+/* The product being requested: photo, name and price. */
+.pickup-dialog__product {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-background);
+}
+
+.pickup-dialog__image {
+  width: 4rem;
+  height: 4rem;
+  flex: 0 0 4rem;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.pickup-dialog__name {
+  margin: 0;
+  font-weight: 600;
+}
+
+.pickup-dialog__price {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.pickup-dialog__intro {
+  margin-block: var(--space-md);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.pickup-form__choice-group {
+  display: grid;
+  gap: var(--space-2xs);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* display: grid above would otherwise show it for plants, which have no sizes. */
+.pickup-form__choice-group[hidden] {
+  display: none;
+}
+
+.pickup-form__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+/* Each size or time is a radio drawn as a pill button: click one to pick it. */
+.pickup-form__choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+/* The radio stays over its pill, invisible, so clicks, keys and "please pick one" still work. */
+.pickup-form__choice input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pickup-form__choice:hover {
+  border-color: var(--color-primary);
+}
+
+.pickup-form__choice:has(input:checked) {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+/* A time that has already passed today: still shown, but clearly not available. */
+.pickup-form__choice:has(input:disabled) {
+  border-style: dashed;
+  border-color: var(--color-border);
+  color: var(--color-text-secondary);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.pickup-form__choice input:disabled {
+  cursor: not-allowed;
+}
+
+.pickup-form__choice:has(input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.pickup-form__status {
+  color: var(--color-link);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pickup-form__choice {
+    transition: none;
+  }
+}
+
 @media (min-width: 36em) {
   .product-detail__facts {
     padding-inline: var(--space-lg);
@@ -1478,6 +1898,7 @@ html.js .site-header__theme-toggle {
 
 .care-problem-card__cta {
   align-self: flex-start;
+  min-height: var(--touch-target-min);
   margin-top: var(--space-xs);
   padding: 0;
   border: 0;
@@ -1682,7 +2103,8 @@ html.js .site-header__theme-toggle {
 .plant-doctor__controls .btn--outline,
 .care-pagination .btn--outline,
 .care-detail__actions .btn--outline,
-.product-detail__back {
+.product-detail__back,
+.pickup-card__cancel {
   border-color: var(--color-border);
   color: var(--color-text-primary);
 }
@@ -2138,6 +2560,25 @@ html.js .site-header__theme-toggle {
   resize: vertical;
 }
 
+/* Guidance shown before the customer fills a field in. */
+.form-group__hint {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+/* Shown under a field as soon as its value cannot be accepted. */
+.form-group__error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+.form-group__input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
 /* Contact */
 .contact-layout {
   display: grid;
@@ -2167,7 +2608,8 @@ html.js .site-header__theme-toggle {
 }
 
 .contact-form button[aria-busy="true"],
-.newsletter-form button[aria-busy="true"] {
+.newsletter-form button[aria-busy="true"],
+.pickup-form button[aria-busy="true"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2175,7 +2617,8 @@ html.js .site-header__theme-toggle {
 }
 
 .contact-form button[aria-busy="true"]::before,
-.newsletter-form button[aria-busy="true"]::before {
+.newsletter-form button[aria-busy="true"]::before,
+.pickup-form button[aria-busy="true"]::before {
   width: 1rem;
   height: 1rem;
   flex: 0 0 1rem;
@@ -2194,7 +2637,8 @@ html.js .site-header__theme-toggle {
 
 @media (prefers-reduced-motion: reduce) {
   .contact-form button[aria-busy="true"]::before,
-  .newsletter-form button[aria-busy="true"]::before {
+  .newsletter-form button[aria-busy="true"]::before,
+  .pickup-form button[aria-busy="true"]::before {
     animation: none;
   }
 }
