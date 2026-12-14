@@ -13,6 +13,11 @@ import {
   stockBadge,
   stockNote,
 } from "../lib/product-catalog";
+import {
+  favoritesStorageKey,
+  getFavoriteProductIds,
+  toggleFavoriteProduct,
+} from "../lib/favorites";
 import { products } from "../data/products";
 import { createTextElement, findElement } from "../lib/page-elements";
 import type {
@@ -38,6 +43,28 @@ function createStockBadge(
     stock.available ? `${className}--available` : `${className}--unavailable`,
   );
   return badge;
+}
+
+function createFavoriteButton(product: Product): HTMLButtonElement {
+  const button = document.createElement("button");
+  button.className = "favorite-toggle product-card__favorite";
+  button.type = "button";
+  button.dataset.productId = product.id;
+  button.setAttribute("aria-label", `Add ${product.name} to favorites`);
+  button.setAttribute("aria-pressed", "false");
+
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.classList.add("icon");
+  icon.setAttribute("aria-hidden", "true");
+  icon.setAttribute("viewBox", "0 0 24 24");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute(
+    "d",
+    "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z",
+  );
+  icon.append(path);
+  button.append(icon);
+  return button;
 }
 
 function createProductCard(product: Product): HTMLElement {
@@ -69,7 +96,7 @@ function createProductCard(product: Product): HTMLElement {
       createTextElement("p", "product-card__one-off", onlyOneAvailableText),
     );
   }
-  imageWrapper.append(image, badges);
+  imageWrapper.append(image, badges, createFavoriteButton(product));
 
   const body = document.createElement("div");
   body.className = "product-card__body";
@@ -168,11 +195,19 @@ function createProductDetail(product: Product): HTMLElement {
     createTextElement("p", "product-detail__price", priceLabel(product)),
     createStockBadge(product.availability, "product-detail__stock"),
   );
+  const favoriteButton = createFavoriteButton(product);
+  favoriteButton.classList.add(
+    "product-detail__favorite",
+    "btn",
+    "btn--primary",
+  );
+  favoriteButton.append(createTextElement("span", "", "Add to favorites"));
   if (isOnlyOneAvailable(product.availability)) {
     meta.append(
       createTextElement("p", "product-detail__one-off", onlyOneAvailableText),
     );
   }
+  meta.append(favoriteButton);
 
   const content = document.createElement("div");
   content.className = "product-detail__content";
@@ -394,7 +429,163 @@ function setUpProductDetail(productDetailRoot: Element): void {
   }
 
   productDetailRoot.replaceChildren(createProductDetail(selectedProduct));
+  const status = document.createElement("p");
+  status.className = "favorite-status";
+  status.dataset.favoritesStatus = "";
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
+  status.hidden = true;
+  productDetailRoot.append(status);
   document.getElementById(selectedProduct.id)?.scrollIntoView();
+}
+
+function setUpFavorites(favoritesRoot: Element): void {
+  const grid = findElement(".product-grid", HTMLElement, favoritesRoot);
+  const count = findElement(
+    "[data-favorites-count]",
+    HTMLElement,
+    favoritesRoot,
+  );
+  const emptyState = findElement(
+    "[data-favorites-empty]",
+    HTMLElement,
+    favoritesRoot,
+  );
+
+  if (!grid || !count || !emptyState) {
+    console.error("Favorites list elements are missing.");
+    return;
+  }
+
+  const renderFavorites = (favoriteIds: readonly string[]): void => {
+    const favoriteProducts = products.filter((product) =>
+      favoriteIds.includes(product.id),
+    );
+    grid.replaceChildren(...favoriteProducts.map(createProductCard));
+    count.textContent = `${favoriteProducts.length} ${
+      favoriteProducts.length === 1 ? "product" : "products"
+    } saved`;
+    emptyState.hidden = favoriteProducts.length > 0;
+  };
+
+  favoritesRoot.addEventListener("favoritesrender", (event) => {
+    if (event instanceof CustomEvent && isFavoriteIdList(event.detail)) {
+      renderFavorites(event.detail);
+    }
+  });
+}
+
+function isFavoriteIdList(value: unknown): value is readonly string[] {
+  return (
+    Array.isArray(value) &&
+    value.every((productId: unknown) => typeof productId === "string")
+  );
+}
+
+function showFavoritesError(error: unknown): void {
+  console.error("Unable to read or save favorites.", error);
+  const status = document.querySelector<HTMLElement>("[data-favorites-status]");
+  if (status) {
+    status.textContent =
+      "Favorites could not be loaded or saved in this browser. Check your browser storage settings and try again.";
+    status.hidden = false;
+  }
+  const count = document.querySelector<HTMLElement>("[data-favorites-count]");
+  if (count) {
+    count.textContent = "Favorites unavailable.";
+  }
+}
+
+function updateFavoriteButtons(favoriteIds: readonly string[]): void {
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    ".favorite-toggle[data-product-id]",
+  )) {
+    const productId = button.dataset.productId;
+    const product = products.find((entry) => entry.id === productId);
+    if (!product) {
+      continue;
+    }
+
+    const isFavorite = favoriteIds.includes(product.id);
+    button.setAttribute("aria-pressed", String(isFavorite));
+    button.setAttribute(
+      "aria-label",
+      `${isFavorite ? "Remove" : "Add"} ${product.name} ${
+        isFavorite ? "from" : "to"
+      } favorites`,
+    );
+    const label = button.querySelector("span");
+    if (label) {
+      label.textContent = isFavorite
+        ? "Remove from favorites"
+        : "Add to favorites";
+    }
+  }
+}
+
+function updateFavoritesPage(favoriteIds: readonly string[]): void {
+  const favoritesRoot = document.querySelector("[data-favorites-page]");
+  if (favoritesRoot) {
+    favoritesRoot.dispatchEvent(
+      new CustomEvent("favoritesrender", { detail: favoriteIds }),
+    );
+  }
+}
+
+function setUpFavoritesControls(): void {
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    const button =
+      target instanceof Element
+        ? target.closest<HTMLButtonElement>(".favorite-toggle")
+        : null;
+    const productId = button?.dataset.productId;
+    if (!button || !productId) {
+      return;
+    }
+
+    try {
+      toggleFavoriteProduct(productId);
+      const status = document.querySelector<HTMLElement>(
+        "[data-favorites-status]",
+      );
+      if (status) {
+        status.textContent = "";
+        status.hidden = true;
+      }
+    } catch (error) {
+      showFavoritesError(error);
+    }
+  });
+
+  window.addEventListener("favoriteschange", (event) => {
+    if (!(event instanceof CustomEvent) || !isFavoriteIdList(event.detail)) {
+      return;
+    }
+    updateFavoritesPage(event.detail);
+    updateFavoriteButtons(event.detail);
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key !== favoritesStorageKey) {
+      return;
+    }
+    try {
+      const favoriteIds = getFavoriteProductIds();
+      updateFavoritesPage(favoriteIds);
+      updateFavoriteButtons(favoriteIds);
+    } catch (error) {
+      showFavoritesError(error);
+    }
+  });
+
+  try {
+    const favoriteIds = getFavoriteProductIds();
+    updateFavoritesPage(favoriteIds);
+    updateFavoriteButtons(favoriteIds);
+  } catch (error) {
+    showFavoritesError(error);
+  }
 }
 
 // Send "Back" to the page the visitor actually came from (shop or Plant Doctor).
@@ -424,10 +615,14 @@ function setUpBackLinks(): void {
   }
 }
 
-const shopGrid = document.querySelector(".shop-results .product-grid");
+const shopGrid = document.querySelector(".shop-results .products");
 if (shopGrid) setUpShop(shopGrid);
 
 const productDetailRoot = document.querySelector("#product-detail");
 if (productDetailRoot) setUpProductDetail(productDetailRoot);
 
+const favoritesRoot = document.querySelector("[data-favorites-page]");
+if (favoritesRoot) setUpFavorites(favoritesRoot);
+
+setUpFavoritesControls();
 setUpBackLinks();

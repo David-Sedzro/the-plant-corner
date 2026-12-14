@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Favorites | Ama's Plant Corner</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script type="module" src="js/theme.ts"></script>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <!-- @include:header -->
+
+    <main id="main-content">
+      <section class="shop-page-banner" aria-labelledby="favorites-page-title">
+        <div class="container">
+          <h1 id="favorites-page-title">Your Favorites</h1>
+          <nav class="shop-breadcrumb" aria-label="Breadcrumb">
+            <a href="index.html">Home</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Favorites</span>
+          </nav>
+        </div>
+      </section>
+
+      <section
+        class="section shop-catalog"
+        data-favorites-page
+        aria-labelledby="favorites-page-title"
+      >
+        <div class="container shop-results favorites-page">
+          <div class="shop-results__toolbar">
+            <p
+              class="shop-results__count"
+              data-favorites-count
+              aria-live="polite"
+            >
+              Loading favorites...
+            </p>
+          </div>
+          <p
+            class="favorite-status"
+            data-favorites-status
+            role="status"
+            aria-live="polite"
+            hidden
+          ></p>
+          <div class="product-grid"></div>
+          <div class="shop-results__empty" data-favorites-empty hidden>
+            <p>You haven’t added any favorites yet.</p>
+            <a class="btn btn--primary" href="shop.html">Browse the shop</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- @include:footer -->
+
+    <script type="module" src="js/pages/shop.ts"></script>
+    <script type="module" src="js/script.ts"></script>
+  </body>
+</html>
