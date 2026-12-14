@@ -24,8 +24,9 @@ export const products: readonly Product[] = [
       src: "images/products/product3-image.jpg",
       alt: "Illustrative photo of indoor plants grouped beside a bright window",
     },
-    summary: "Indoor plants.",
-    description: "Snake Plant for indoor spaces.",
+    summary: "Resilient greenery that tolerates lower light.",
+    description:
+      "This resilient houseplant tolerates lower light and does best in bright, indirect light. Let the potting mix dry out completely between waterings.",
     availability: { kind: "regular", inStockThisWeek: true },
     careGuide: "houseplants",
     placement: ["indoor"],
