@@ -82,6 +82,43 @@
   background-color: var(--color-background);
 }
 
+.site-header__favorites {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+
+.site-header__favorites:hover {
+  background-color: var(--color-control-hover);
+}
+
+.site-header__favorites .icon {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.site-header__favorites-count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  padding-inline: 0.2rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  color: var(--color-link);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .site-header__menu {
   display: block;
 }
@@ -251,6 +288,19 @@ html.js .site-header__theme-toggle {
   text-decoration-thickness: 0.0625rem;
 }
 
+.site-header__nav-link.site-header__call {
+  min-height: 2.375rem;
+  padding: 0.375rem var(--space-sm);
+  color: var(--color-link);
+  border-radius: var(--radius-md);
+  gap: 0.375rem;
+}
+
+.site-header__nav-link.site-header__call:hover {
+  background-color: var(--color-background);
+  text-decoration: none;
+}
+
 /* Desktop layout */
 @media (min-width: 48em) {
   .site-header__inner {
@@ -280,15 +330,8 @@ html.js .site-header__theme-toggle {
   }
 }
 
-@media (max-width: 48em) {
-  .site-header__call {
-    min-width: var(--touch-target-min);
-    min-height: var(--touch-target-min);
-  }
-}
-
-@media (max-width: 26em) {
-  .site-header__call span {
+@media (max-width: 47.999em) {
+  .site-header__actions > .site-header__call {
     display: none;
   }
 }
@@ -317,7 +360,7 @@ html.js .site-header__theme-toggle {
     gap: 0.125rem;
   }
 
-  .site-header__call {
+  .site-header__actions > .site-header__call {
     min-width: var(--touch-target-min);
     min-height: var(--touch-target-min);
     padding: 0;

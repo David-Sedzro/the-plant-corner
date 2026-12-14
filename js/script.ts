@@ -1,5 +1,67 @@
 // Ama's Plant Corner — script.ts
 import { findElement } from "./lib/page-elements";
+import { favoritesStorageKey, getFavoriteProductIds } from "./lib/favorites";
+
+const favoritesLink = document.querySelector<HTMLAnchorElement>(
+  ".site-header__favorites",
+);
+const favoritesNavCount = document.querySelector<HTMLElement>(
+  "[data-favorites-nav-count]",
+);
+
+function isFavoriteIdList(value: unknown): value is readonly string[] {
+  return (
+    Array.isArray(value) &&
+    value.every((productId: unknown) => typeof productId === "string")
+  );
+}
+
+function updateFavoritesNavigation(favoriteIds: readonly string[]): void {
+  if (!favoritesLink || !favoritesNavCount) {
+    return;
+  }
+
+  favoritesNavCount.textContent = String(favoriteIds.length);
+  const productLabel = favoriteIds.length === 1 ? "product" : "products";
+  favoritesLink.setAttribute(
+    "aria-label",
+    `Favorites, ${favoriteIds.length} ${productLabel}`,
+  );
+}
+
+function showFavoritesNavigationError(error: unknown): void {
+  console.error("Unable to read favorites for the navigation.", error);
+  if (favoritesLink && favoritesNavCount) {
+    favoritesNavCount.textContent = "!";
+    favoritesLink.setAttribute("aria-label", "Favorites count unavailable");
+  }
+}
+
+if (favoritesLink && favoritesNavCount) {
+  try {
+    updateFavoritesNavigation(getFavoriteProductIds());
+  } catch (error) {
+    showFavoritesNavigationError(error);
+  }
+
+  window.addEventListener("favoriteschange", (event) => {
+    if (event instanceof CustomEvent && isFavoriteIdList(event.detail)) {
+      updateFavoritesNavigation(event.detail);
+    }
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key !== favoritesStorageKey && event.key !== null) {
+      return;
+    }
+
+    try {
+      updateFavoritesNavigation(getFavoriteProductIds());
+    } catch (error) {
+      showFavoritesNavigationError(error);
+    }
+  });
+}
 
 // === SECTION 0: Hero background carousel pause/play (WCAG 2.2.2 Pause, Stop, Hide) ===
 const carouselToggle = document.getElementById("carousel-toggle");
