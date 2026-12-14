@@ -903,9 +903,63 @@ html.js .site-header__theme-toggle {
 }
 
 .shop-results .product-card__image-wrapper {
+  position: relative;
   aspect-ratio: 1;
   border-radius: var(--radius-lg);
   background-color: var(--color-surface);
+}
+
+/* Badges on the photo: pills, each with a coloured status dot. */
+.shop-results .product-card__badges {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  left: var(--space-xs);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2xs);
+}
+
+.shop-results .product-card__stock,
+.shop-results .product-card__season,
+.shop-results .product-card__one-off,
+.product-detail__stock,
+.product-detail__one-off {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-primary);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: var(--line-height-tight);
+}
+
+.shop-results .product-card__stock::before,
+.shop-results .product-card__season::before,
+.shop-results .product-card__one-off::before,
+.product-detail__stock::before,
+.product-detail__one-off::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-link);
+  content: "";
+}
+
+.shop-results .product-card__stock--unavailable,
+.product-detail__stock--unavailable {
+  color: var(--color-text-secondary);
+}
+
+.shop-results .product-card__stock--unavailable::before,
+.product-detail__stock--unavailable::before {
+  background-color: var(--color-error);
 }
 
 .shop-results .product-card__image {
@@ -1011,65 +1065,142 @@ html.js .site-header__theme-toggle {
 }
 
 .product-detail__image-wrapper {
-  display: grid;
-  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .product-detail__image {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .product-detail__category {
   margin-bottom: var(--space-2xs);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
+  color: var(--color-link);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .product-detail__title {
   margin-bottom: var(--space-xs);
 }
 
+.product-detail__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-2xs);
+}
+
 .product-detail__price {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-h3);
+  font-weight: 600;
+}
+
+.product-detail__stock-note {
+  margin-bottom: var(--space-md);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.product-detail__description {
+  color: var(--color-text-secondary);
+}
+
+.product-detail__section {
+  margin-top: var(--space-lg);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-border);
+}
+
+.product-detail__section-title {
   margin-bottom: var(--space-sm);
+  font-size: var(--font-size-body);
+}
+
+.product-detail__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.product-detail__chip {
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-primary);
+  background-color: var(--color-surface);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+/* Season tags, in the brand greens: one per season Ama has the plant in. */
+.product-detail__season {
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+.product-detail__season--dry-season {
+  color: var(--color-primary-dark);
+  background-color: var(--color-secondary);
+}
+
+.product-detail__season--rainy-season {
+  color: var(--color-text-inverse);
+  background-color: var(--color-primary);
+}
+
+/* Care details: a white panel like the Plant Doctor's, a label over each answer. */
+.product-detail__facts {
+  padding: var(--space-2xs) var(--space-md);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.product-detail__fact {
+  padding-block: var(--space-sm);
+}
+
+.product-detail__fact + .product-detail__fact {
+  border-top: 1px solid var(--color-border);
+}
+
+.product-detail__fact dt {
+  margin-bottom: var(--space-2xs);
   color: var(--color-text-primary);
   font-weight: 600;
 }
 
-.product-detail__description {
-  margin-bottom: var(--space-md);
-  color: var(--color-text-secondary);
-}
-
-.product-detail__section-title {
-  margin-bottom: var(--space-xs);
-  font-size: var(--font-size-body);
-}
-
-.product-detail__facts {
-  display: grid;
-  gap: var(--space-xs);
-}
-
-.product-detail__facts > div {
-  padding-bottom: var(--space-xs);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.product-detail__facts dt {
-  font-weight: 600;
-}
-
-.product-detail__facts dd {
+.product-detail__fact dd {
+  margin: 0;
   color: var(--color-text-secondary);
 }
 
 .product-detail__back {
-  margin-top: var(--space-md);
+  margin-top: var(--space-lg);
   color: var(--color-text-secondary);
   border-color: var(--color-text-secondary);
+}
+
+@media (min-width: 36em) {
+  .product-detail__facts {
+    padding-inline: var(--space-lg);
+  }
 }
 
 @media (min-width: 48em) {
@@ -1077,6 +1208,12 @@ html.js .site-header__theme-toggle {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     gap: var(--space-xl);
     align-items: start;
+  }
+
+  /* The photo stays in view while the details scroll past. */
+  .product-detail__image-wrapper {
+    position: sticky;
+    top: calc(var(--space-3xl) + var(--space-lg));
   }
 }
 
