@@ -230,3 +230,25 @@ request form on it would accept a plant already sold, a size she doesn't sell, o
 one-of-a-kind pot. Most importantly, the feature uses the shop's structured product data to prevent customers from requesting unavailable products, unsupported sizes, or quantities beyond what Ama can provide.
 
 Ultimately, this improvement makes shopping more convenient for customers while helping Ama manage her pickup requests more efficiently.
+
+## 7. Alvin's improvement: saved products
+
+Added in [PR #32](https://github.com/David-Sedzro/the-plant-corner/pull/32).
+
+**The problem.** Before this, a customer could open a product, but there was no saved shortlist.
+An unsure customer had to remember a plant or search for it again on a later visit.
+
+**What he built.** A heart button on each shop card and product page saves the product. Saved
+products appear under "Saved products" on the basket page, with a count, and changes show up on the
+shop, product page and basket page straight away. When everything is removed, the page shows a
+clear empty state with a link back to the shop.
+
+**Why structured content makes it possible.** It only saves product ids. The name, photo, price
+and stock all come from the typed catalogue, so nothing is copied, and a saved product never goes
+out of date when Ama changes a price. Saved ids are treated as untrusted browser data: they must be
+a list of strings, and duplicates are removed
+([favorites.ts:4-18](../../js/lib/favorites.ts#L4-L18)).
+
+**What it is worth to Ama.** A customer can save several plants or pots while comparing, and come
+back to a real interest instead of starting again. That keeps an unsure customer's interest alive
+between visits and shortens the path to a purchase.
