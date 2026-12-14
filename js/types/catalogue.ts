@@ -73,15 +73,12 @@ export type OneOff = {
 
 // ── Price and care ──────────────────────────────────────────────────
 
+/** One size of a pot or bag of soil, with its own price. */
+export type Size = { readonly label: string; readonly cedis: number };
+
 export type Pricing =
   | { readonly kind: "single"; readonly cedis: number }
-  | {
-      readonly kind: "by-size";
-      readonly sizes: NonEmpty<{
-        readonly label: string;
-        readonly cedis: number;
-      }>;
-    };
+  | { readonly kind: "by-size"; readonly sizes: NonEmpty<Size> };
 
 export type Care =
   | { readonly level: "easy"; readonly note: string }

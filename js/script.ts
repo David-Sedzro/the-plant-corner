@@ -1,64 +1,58 @@
 // Ama's Plant Corner — script.ts
 import { findElement } from "./lib/page-elements";
-import { favoritesStorageKey, getFavoriteProductIds } from "./lib/favorites";
+import { handleFormSubmission } from "./lib/web3forms";
+import {
+  getPickupRequests,
+  pickupRequestsChangeEvent,
+  pickupRequestsStorageKey,
+} from "./lib/pickup-requests";
 
-const favoritesLink = document.querySelector<HTMLAnchorElement>(
+const basketLink = document.querySelector<HTMLAnchorElement>(
   ".site-header__favorites",
 );
-const favoritesNavCount = document.querySelector<HTMLElement>(
+const basketCount = document.querySelector<HTMLElement>(
   "[data-favorites-nav-count]",
 );
 
-function isFavoriteIdList(value: unknown): value is readonly string[] {
-  return (
-    Array.isArray(value) &&
-    value.every((productId: unknown) => typeof productId === "string")
-  );
-}
-
-function updateFavoritesNavigation(favoriteIds: readonly string[]): void {
-  if (!favoritesLink || !favoritesNavCount) {
+/**
+ * The basket counts pickup requests only: the things a customer has asked Ama
+ * to set aside, like a shop's cart. Saved products (the hearts) are on the
+ * same page but are not counted, as on most shop sites.
+ */
+function updateBasket(): void {
+  if (!basketLink || !basketCount) {
     return;
   }
 
-  favoritesNavCount.textContent = String(favoriteIds.length);
-  const productLabel = favoriteIds.length === 1 ? "product" : "products";
-  favoritesLink.setAttribute(
+  const pickups = getPickupRequests().length;
+  basketCount.textContent = String(pickups);
+  basketLink.setAttribute(
     "aria-label",
-    `Favorites, ${favoriteIds.length} ${productLabel}`,
+    `Your basket, ${pickups} ${pickups === 1 ? "pickup request" : "pickup requests"}`,
   );
 }
 
-function showFavoritesNavigationError(error: unknown): void {
-  console.error("Unable to read favorites for the navigation.", error);
-  if (favoritesLink && favoritesNavCount) {
-    favoritesNavCount.textContent = "!";
-    favoritesLink.setAttribute("aria-label", "Favorites count unavailable");
+/** Shows the latest count, or "!" if the browser's storage cannot be read. */
+function refreshBasket(): void {
+  try {
+    updateBasket();
+  } catch (error) {
+    console.error("Unable to read pickup requests for the basket.", error);
+    if (basketLink && basketCount) {
+      basketCount.textContent = "!";
+      basketLink.setAttribute("aria-label", "Your basket, count unavailable");
+    }
   }
 }
 
-if (favoritesLink && favoritesNavCount) {
-  try {
-    updateFavoritesNavigation(getFavoriteProductIds());
-  } catch (error) {
-    showFavoritesNavigationError(error);
-  }
+if (basketLink && basketCount) {
+  refreshBasket();
+  window.addEventListener(pickupRequestsChangeEvent, refreshBasket);
 
-  window.addEventListener("favoriteschange", (event) => {
-    if (event instanceof CustomEvent && isFavoriteIdList(event.detail)) {
-      updateFavoritesNavigation(event.detail);
-    }
-  });
-
+  // Another tab sent or cancelled a request.
   window.addEventListener("storage", (event) => {
-    if (event.key !== favoritesStorageKey && event.key !== null) {
-      return;
-    }
-
-    try {
-      updateFavoritesNavigation(getFavoriteProductIds());
-    } catch (error) {
-      showFavoritesNavigationError(error);
+    if (event.key === pickupRequestsStorageKey || event.key === null) {
+      refreshBasket();
     }
   });
 }
@@ -83,117 +77,7 @@ if (carouselToggle && hero) {
   });
 }
 
-// Web3Forms is outside our code, so its reply is checked before it is trusted.
-function readWeb3FormsReply(reply: unknown): {
-  success: boolean;
-  message: string | undefined;
-} {
-  if (typeof reply !== "object" || reply === null) {
-    return { success: false, message: undefined };
-  }
-  return {
-    success: "success" in reply && reply.success === true,
-    message:
-      "message" in reply && typeof reply.message === "string"
-        ? reply.message
-        : undefined,
-  };
-}
-
 const contactForm = findElement(".contact-form", HTMLFormElement);
-
-async function submitToWeb3Forms(form: HTMLFormElement): Promise<void> {
-  const response = await fetch(form.action, {
-    method: "POST",
-    body: new FormData(form),
-    headers: {
-      Accept: "application/json",
-    },
-  });
-  let result: unknown;
-  try {
-    result = await response.json();
-  } catch {
-    throw new Error(
-      `Web3Forms returned a non-JSON response (${response.status}).`,
-    );
-  }
-
-  const reply = readWeb3FormsReply(result);
-  if (!response.ok || !reply.success) {
-    throw new Error(
-      reply.message || `Web3Forms request failed (${response.status}).`,
-    );
-  }
-}
-
-function handleFormSubmission(
-  form: HTMLFormElement,
-  status: HTMLElement | null,
-  successMessage: string,
-  beforeSubmit?: () => void,
-): void {
-  const submitButton = findElement(
-    'button[type="submit"]',
-    HTMLButtonElement,
-    form,
-  );
-  const initialButtonText = submitButton?.textContent ?? "";
-  let isSubmitting = false;
-
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    if (!status) {
-      console.error("Form status message is missing.");
-      return;
-    }
-
-    if (isSubmitting) {
-      return;
-    }
-
-    beforeSubmit?.();
-
-    if (!form.reportValidity()) {
-      return;
-    }
-
-    isSubmitting = true;
-    if (submitButton) {
-      submitButton.disabled = true;
-      submitButton.setAttribute("aria-busy", "true");
-      submitButton.textContent = "Sending…";
-    }
-    status.textContent = "Sending your details...";
-    status.hidden = false;
-
-    try {
-      await submitToWeb3Forms(form);
-      form.reset();
-      status.textContent = successMessage;
-    } catch (error) {
-      console.error("Form submission failed:", error);
-      status.textContent =
-        "We couldn't send your details. Please try again in a moment or call Ama on 0244 000 000.";
-    } finally {
-      isSubmitting = false;
-      status.hidden = false;
-      if (submitButton) {
-        submitButton.disabled = false;
-        submitButton.removeAttribute("aria-busy");
-        submitButton.textContent = initialButtonText;
-      }
-    }
-  });
-
-  form.addEventListener("input", () => {
-    if (status) {
-      status.hidden = true;
-      status.textContent = "";
-    }
-  });
-}
 
 if (contactForm) {
   handleFormSubmission(

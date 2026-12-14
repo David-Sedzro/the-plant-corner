@@ -20,6 +20,13 @@ import {
 } from "../lib/favorites";
 import { products } from "../data/products";
 import { createTextElement, findElement } from "../lib/page-elements";
+import { handleFormSubmission } from "../lib/web3forms";
+import {
+  createPickupReference,
+  dateInputValue,
+  pickupAccessKey,
+  savePickupRequest,
+} from "../lib/pickup-requests";
 import type {
   CategoryId,
   OneOff,
@@ -27,6 +34,7 @@ import type {
   Product,
   Regular,
   Seasonal,
+  Size,
 } from "../types/catalogue";
 
 /** Shown next to "In stock" on a one-off nobody has bought yet. */
@@ -50,8 +58,11 @@ function createFavoriteButton(product: Product): HTMLButtonElement {
   button.className = "favorite-toggle product-card__favorite";
   button.type = "button";
   button.dataset.productId = product.id;
+  // The name says what a press does ("Add … to favorites"), so it is not
+  // also aria-pressed: screen readers would announce the state twice.
+  // data-favorite only drives the filled heart.
   button.setAttribute("aria-label", `Add ${product.name} to favorites`);
-  button.setAttribute("aria-pressed", "false");
+  button.dataset.favorite = "false";
 
   const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   icon.classList.add("icon");
@@ -115,6 +126,11 @@ function createProductCard(product: Product): HTMLElement {
 
   card.append(imageWrapper, body);
   return card;
+}
+
+/** How a size reads on a product page and in a pickup request: "Medium · GH₵ 25". */
+function sizeText(size: Size): string {
+  return `${size.label} · ${formatPrice(size.cedis)}`;
 }
 
 /** A titled block on a product page: "Plant season", "Care and suitability" or "Sizes". */
@@ -202,6 +218,8 @@ function createProductDetail(product: Product): HTMLElement {
     "btn--primary",
   );
   favoriteButton.append(createTextElement("span", "", "Add to favorites"));
+  // Its words are its name, so speech users can say what they see (WCAG 2.5.3).
+  favoriteButton.removeAttribute("aria-label");
   if (isOnlyOneAvailable(product.availability)) {
     meta.append(
       createTextElement("p", "product-detail__one-off", onlyOneAvailableText),
@@ -239,26 +257,295 @@ function createProductDetail(product: Product): HTMLElement {
     list.className = "product-detail__chips";
     for (const size of product.pricing.sizes) {
       list.append(
-        createTextElement(
-          "li",
-          "product-detail__chip",
-          `${size.label} · ${formatPrice(size.cedis)}`,
-        ),
+        createTextElement("li", "product-detail__chip", sizeText(size)),
       );
     }
     sizes.append(list);
     content.append(sizes);
   }
 
+  const actions = document.createElement("div");
+  actions.className = "product-detail__actions";
+
+  // Out of stock or sold: there is nothing for Ama to set aside, so no button.
+  if (stockBadge(product.availability).available) {
+    const reserveButton = createTextElement(
+      "button",
+      "btn btn--primary product-detail__reserve",
+      "Reserve for pickup",
+    );
+    reserveButton.type = "button";
+    reserveButton.setAttribute("aria-haspopup", "dialog");
+    actions.append(reserveButton);
+  }
+
   const backLink = document.createElement("a");
   backLink.className = "btn btn--outline product-detail__back";
   backLink.href = `shop.html#${product.id}`;
   backLink.textContent = "Back to catalogue";
-  content.append(backLink);
+  actions.append(backLink);
+  content.append(actions);
 
   layout.append(imageWrapper, content);
   section.append(layout);
   return section;
+}
+
+/** How many days ahead a customer can ask Ama to set something aside. */
+const pickupWindowDays = 14;
+
+/** The most of one item a customer can ask for at once, unless it is a one-off. */
+const maxPickupQuantity = 5;
+
+/** The shop is closed on Sundays (getUTCDay() 0), as the opening hours in partials/footer.html say. */
+const closedDay = 0;
+
+/** The shop closes at 6pm (18:00 on the 24-hour clock), as partials/footer.html says. */
+const closingHour = 18;
+
+/** One size button. A radio, so exactly one size is picked and it is sent with the form. */
+function createSizeOption(text: string): HTMLLabelElement {
+  const option = createTextElement("label", "pickup-form__choice");
+  const input = document.createElement("input");
+  input.type = "radio";
+  input.name = "size";
+  input.value = text;
+  input.required = true;
+  option.append(input, createTextElement("span", "", text));
+  return option;
+}
+
+/** The photo, name and price at the top of the pickup form, so the customer sees what they are requesting. */
+function createPickupSummary(product: Product): DocumentFragment {
+  const image = document.createElement("img");
+  image.src = imageUrl(product.photo.src);
+  image.alt = "";
+  image.className = "pickup-dialog__image";
+
+  const text = document.createElement("div");
+  text.append(
+    createTextElement("p", "pickup-dialog__name", product.name),
+    createTextElement("p", "pickup-dialog__price", priceLabel(product)),
+  );
+
+  const summary = document.createDocumentFragment();
+  summary.append(image, text);
+  return summary;
+}
+
+/** Connects the "Reserve for pickup" button to the pickup form and fills the form for this product. */
+function setUpPickupForm(product: Product): void {
+  // No button means Ama cannot sell it now, so there is no form to open.
+  const reserveButton = findElement(
+    ".product-detail__reserve",
+    HTMLButtonElement,
+  );
+  if (!reserveButton) return;
+
+  const dialog = findElement("#pickup-request", HTMLDialogElement);
+  if (!dialog) {
+    console.error("Pickup request dialog is missing.");
+    return;
+  }
+
+  const form = findElement(".pickup-form", HTMLFormElement, dialog);
+  const closeButton = findElement(
+    ".pickup-dialog__close",
+    HTMLButtonElement,
+    dialog,
+  );
+  const summary = findElement(".pickup-dialog__product", HTMLElement, dialog);
+  if (!form || !closeButton || !summary) {
+    console.error("Pickup request dialog is missing.");
+    return;
+  }
+
+  const accessKey = findElement(
+    'input[name="access_key"]',
+    HTMLInputElement,
+    form,
+  );
+  const reference = findElement(
+    'input[name="reference"]',
+    HTMLInputElement,
+    form,
+  );
+  const subject = findElement('input[name="subject"]', HTMLInputElement, form);
+  const productField = findElement(
+    'input[name="product"]',
+    HTMLInputElement,
+    form,
+  );
+  const productPageField = findElement(
+    'input[name="product_page"]',
+    HTMLInputElement,
+    form,
+  );
+  const sizeGroup = findElement(
+    ".pickup-form__size-group",
+    HTMLFieldSetElement,
+    form,
+  );
+  const sizeOptions = findElement(".pickup-form__sizes", HTMLElement, form);
+  const quantity = findElement(
+    'input[name="quantity"]',
+    HTMLInputElement,
+    form,
+  );
+  const pickupDate = findElement(
+    'input[name="pickup_date"]',
+    HTMLInputElement,
+    form,
+  );
+  const pickupDateError = findElement("#pickup-date-error", HTMLElement, form);
+
+  if (
+    !accessKey ||
+    !reference ||
+    !subject ||
+    !productField ||
+    !productPageField ||
+    !sizeGroup ||
+    !sizeOptions ||
+    !quantity ||
+    !pickupDate ||
+    !pickupDateError
+  ) {
+    console.error("Pickup request form fields are missing.");
+    return;
+  }
+
+  const sizes =
+    product.category !== "houseplants" && product.pricing.kind === "by-size"
+      ? product.pricing.sizes
+      : null;
+
+  accessKey.value = pickupAccessKey;
+  // These reach Ama's email, so she knows exactly what to get ready.
+  subject.value = `Pickup request: ${product.name}`;
+  productField.value = sizes
+    ? product.name
+    : `${product.name} · ${priceLabel(product)}`;
+  // An email cannot carry the photo, so Ama gets a link to the product page instead.
+  productPageField.value = new URL(
+    `product-details.html#${product.id}`,
+    window.location.href,
+  ).href;
+  summary.replaceChildren(createPickupSummary(product));
+
+  sizeGroup.hidden = sizes === null;
+  sizeOptions.replaceChildren(
+    ...(sizes ?? []).map((size) => createSizeOption(sizeText(size))),
+  );
+
+  quantity.max = String(
+    isOnlyOneAvailable(product.availability) ? 1 : maxPickupQuantity,
+  );
+
+  const timeOptions = Array.from(
+    form.querySelectorAll('input[name="pickup_time"]'),
+  ).filter((input) => input instanceof HTMLInputElement);
+
+  // Today can be picked only while the shop is still open. The last day is pickupWindowDays ahead.
+  const updatePickupDates = (now: Date): void => {
+    const first = new Date(now);
+    if (now.getHours() >= closingHour) first.setDate(now.getDate() + 1);
+    const last = new Date(now);
+    last.setDate(now.getDate() + pickupWindowDays);
+    pickupDate.min = dateInputValue(first);
+    pickupDate.max = dateInputValue(last);
+  };
+
+  // On today's date, a time that has already ended is greyed out and cannot be picked.
+  const updatePickupTimes = (now: Date): void => {
+    const isToday = pickupDate.value === dateInputValue(now);
+    for (const option of timeOptions) {
+      const hasPassed =
+        isToday && now.getHours() >= Number(option.dataset.endsAt);
+      option.disabled = hasPassed;
+      if (hasPassed) option.checked = false;
+    }
+  };
+
+  // Run again whenever it matters, since the clock moves while the page is open.
+  const updatePickupChoices = (): void => {
+    const now = new Date();
+    updatePickupDates(now);
+    updatePickupTimes(now);
+  };
+  updatePickupChoices();
+
+  // A date input cannot grey out one weekday, so a Sunday is caught as soon as
+  // it is picked, shown under the field, and also blocks sending.
+  const checkPickupDay = (): void => {
+    // valueAsDate is midnight UTC on the chosen day, so getUTCDay() is that day's weekday.
+    const isClosedDay = pickupDate.valueAsDate?.getUTCDay() === closedDay;
+    const message = isClosedDay
+      ? "Ama's Plant Corner is closed on Sundays. Please choose Monday to Saturday."
+      : "";
+    pickupDate.setCustomValidity(message);
+    pickupDate.setAttribute("aria-invalid", String(isClosedDay));
+    pickupDateError.textContent = message;
+    pickupDateError.hidden = !isClosedDay;
+  };
+  pickupDate.addEventListener("input", () => {
+    checkPickupDay();
+    updatePickupChoices();
+  });
+
+  reserveButton.addEventListener("click", () => {
+    updatePickupChoices();
+    dialog.showModal();
+  });
+  // Esc also closes it. A click outside does not, so typed details are never lost by accident.
+  closeButton.addEventListener("click", () => dialog.close());
+
+  // Remembered in this browser only once Ama's inbox has accepted it, so the
+  // basket page never lists a request she did not get.
+  const rememberRequest = (sent: FormData): string => {
+    const sentText = (name: string): string | null => {
+      const value = sent.get(name);
+      return typeof value === "string" && value !== "" ? value : null;
+    };
+    const time = findElement(
+      'input[name="pickup_time"]:checked',
+      HTMLInputElement,
+      form,
+    );
+    const thanks = `Thanks! Ama has your request (reference ${reference.value}). She'll call you to confirm before you come.`;
+
+    try {
+      savePickupRequest({
+        reference: reference.value,
+        productId: product.id,
+        size: sentText("size"),
+        quantity: Number(sentText("quantity")),
+        date: sentText("pickup_date") ?? "",
+        time: sentText("pickup_time") ?? "",
+        startsAt: Number(time?.dataset.startsAt),
+      });
+      return `${thanks} You can see or cancel it in your basket.`;
+    } catch (error) {
+      console.error(
+        "Unable to save the pickup request in this browser.",
+        error,
+      );
+      return `${thanks} Please note the reference: this browser couldn't save the request to your basket.`;
+    }
+  };
+
+  handleFormSubmission(
+    form,
+    findElement(".pickup-form__status", HTMLElement, form),
+    "Thanks! Ama has your request. She'll call you to confirm before you come.",
+    () => {
+      updatePickupChoices();
+      checkPickupDay();
+      // A new code for each request sent.
+      reference.value = createPickupReference();
+    },
+    rememberRequest,
+  );
 }
 
 // Short names a link may use in ?category=, mapped to real category ids.
@@ -429,6 +716,7 @@ function setUpProductDetail(productDetailRoot: Element): void {
   }
 
   productDetailRoot.replaceChildren(createProductDetail(selectedProduct));
+  setUpPickupForm(selectedProduct);
   const status = document.createElement("p");
   status.className = "favorite-status";
   status.dataset.favoritesStatus = "";
@@ -466,6 +754,12 @@ function setUpFavorites(favoritesRoot: Element): void {
       favoriteProducts.length === 1 ? "product" : "products"
     } saved`;
     emptyState.hidden = favoriteProducts.length > 0;
+    // The number beside "Saved products", only when there is something to count.
+    const headingCount = document.querySelector("[data-saved-count]");
+    if (headingCount instanceof HTMLElement) {
+      headingCount.textContent = String(favoriteProducts.length);
+      headingCount.hidden = favoriteProducts.length === 0;
+    }
   };
 
   favoritesRoot.addEventListener("favoritesrender", (event) => {
@@ -507,18 +801,21 @@ function updateFavoriteButtons(favoriteIds: readonly string[]): void {
     }
 
     const isFavorite = favoriteIds.includes(product.id);
-    button.setAttribute("aria-pressed", String(isFavorite));
-    button.setAttribute(
-      "aria-label",
-      `${isFavorite ? "Remove" : "Add"} ${product.name} ${
-        isFavorite ? "from" : "to"
-      } favorites`,
-    );
+    button.dataset.favorite = String(isFavorite);
     const label = button.querySelector("span");
     if (label) {
+      // A button with words: the words are its name.
       label.textContent = isFavorite
         ? "Remove from favorites"
         : "Add to favorites";
+    } else {
+      // A heart only: the name says which product.
+      button.setAttribute(
+        "aria-label",
+        `${isFavorite ? "Remove" : "Add"} ${product.name} ${
+          isFavorite ? "from" : "to"
+        } favorites`,
+      );
     }
   }
 }

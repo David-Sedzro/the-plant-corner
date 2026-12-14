@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Favorites | Ama's Plant Corner</title>
+    <title>Your Basket | Ama's Plant Corner</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,11 +23,11 @@
     <main id="main-content">
       <section class="shop-page-banner" aria-labelledby="favorites-page-title">
         <div class="container">
-          <h1 id="favorites-page-title">Your Favorites</h1>
+          <h1 id="favorites-page-title">Your Basket</h1>
           <nav class="shop-breadcrumb" aria-label="Breadcrumb">
             <a href="index.html">Home</a>
             <span aria-hidden="true">/</span>
-            <span aria-current="page">Favorites</span>
+            <span aria-current="page">Basket</span>
           </nav>
         </div>
       </section>
@@ -38,9 +38,37 @@
         aria-labelledby="favorites-page-title"
       >
         <div class="container shop-results favorites-page">
+          <!-- Filled by js/pages/pickup-list.ts from the requests sent from this browser. -->
+          <p
+            class="pickup-list__status"
+            data-pickup-status
+            tabindex="-1"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></p>
+          <section
+            class="pickup-list"
+            data-pickup-list
+            aria-labelledby="pickup-list-title"
+            hidden
+          >
+            <h2 class="pickup-list__title" id="pickup-list-title">
+              Your pickup requests
+              <span class="favorites-page__count" data-pickup-count></span>
+            </h2>
+            <ul class="pickup-list__items" role="list"></ul>
+          </section>
+
+          <h2 class="pickup-list__title" id="saved-products-title">
+            Saved products
+            <span class="favorites-page__count" data-saved-count hidden></span>
+          </h2>
+          <!-- The number is shown next to the heading. This sentence stays for
+               screen readers, which announce it when a product is added or removed. -->
           <div class="shop-results__toolbar">
             <p
-              class="shop-results__count"
+              class="shop-results__count sr-only"
               data-favorites-count
               aria-live="polite"
             >
@@ -56,7 +84,10 @@
           ></p>
           <div class="product-grid"></div>
           <div class="shop-results__empty" data-favorites-empty hidden>
-            <p>You haven’t added any favorites yet.</p>
+            <p>
+              No saved products yet. Tap the heart on a plant you like to keep
+              it here.
+            </p>
             <a class="btn btn--primary" href="shop.html">Browse the shop</a>
           </div>
         </div>
@@ -66,6 +97,7 @@
     <!-- @include:footer -->
 
     <script type="module" src="js/pages/shop.ts"></script>
+    <script type="module" src="js/pages/pickup-list.ts"></script>
     <script type="module" src="js/script.ts"></script>
   </body>
 </html>
