@@ -802,6 +802,7 @@ html.js .site-header__theme-toggle {
 
 .shop-breadcrumb {
   display: flex;
+  align-items: baseline;
   justify-content: center;
   gap: var(--space-xs);
   color: var(--color-text-secondary);
