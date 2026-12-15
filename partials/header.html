@@ -60,6 +60,19 @@
         </svg>
         <span>Contact</span>
       </a>
+      <a
+        href="favorites.html"
+        class="site-header__favorites"
+        aria-label="Your basket, 0 pickup requests"
+      >
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M3 10h18l-1.5 11h-15L3 10Z" />
+          <path d="m5 10 4-7m10 7-4-7M8 10v7m4-7v7m4-7v7" />
+        </svg>
+        <span class="site-header__favorites-count" data-favorites-nav-count
+          >0</span
+        >
+      </a>
 
       <button
         class="site-header__theme-toggle"
@@ -123,6 +136,7 @@
                 >Plant Care</a
               >
             </li>
+            <!-- No Contact item: on phones the phone icon is always in the header. -->
           </ul>
         </nav>
       </details>

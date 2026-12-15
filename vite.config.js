@@ -35,7 +35,9 @@ function htmlPartials() {
           ? "home"
           : pageName === "care-tips"
             ? "care"
-            : "shop";
+            : pageName === "favorites"
+              ? "favorites"
+              : "shop";
       if (partials.header) {
         partials.header = partials.header.replace(
           /data-nav-page="([^"]+)"/g,
@@ -61,6 +63,7 @@ export default defineConfig({
   input: {
     main: resolve(import.meta.dirname, "index.html"),
     shop: resolve(import.meta.dirname, "shop.html"),
+    favorites: resolve(import.meta.dirname, "favorites.html"),
     product: resolve(import.meta.dirname, "product-details.html"),
     care: resolve(import.meta.dirname, "care-tips.html"),
     quiz: resolve(import.meta.dirname, "plant-quiz.html"),

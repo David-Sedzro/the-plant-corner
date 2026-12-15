@@ -13,7 +13,7 @@
       rel="stylesheet"
     />
 
-    <script type="module" src="js/theme.js"></script>
+    <script type="module" src="js/theme.ts"></script>
     <link rel="stylesheet" href="css/styles.css" />
     <link rel="stylesheet" href="css/plant-quiz.css" />
   </head>
@@ -99,6 +99,13 @@
               </label>
             </div>
 
+            <p
+              class="favorite-status"
+              data-favorites-status
+              role="status"
+              aria-live="polite"
+              hidden
+            ></p>
             <div class="product-grid products"></div>
             <noscript>
               <p>Enable JavaScript to view the product catalogue.</p>
@@ -144,7 +151,7 @@
     <!-- Site Footer -->
     <!-- @include:footer -->
 
-    <script type="module" src="js/products.js"></script>
-    <script type="module" src="js/script.js"></script>
+    <script type="module" src="js/pages/shop.ts"></script>
+    <script type="module" src="js/script.ts"></script>
   </body>
 </html>

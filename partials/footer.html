@@ -118,9 +118,11 @@
           value="94f73ff6-12ed-4460-8401-7e575de193fe"
         />
         <input type="hidden" name="subject" value="New newsletter signup" />
+        <!-- Spam trap for Web3Forms: hidden from people and screen readers; bots tick it. -->
         <input
           type="checkbox"
           name="botcheck"
+          aria-label="Leave this box empty"
           hidden
           tabindex="-1"
           autocomplete="off"

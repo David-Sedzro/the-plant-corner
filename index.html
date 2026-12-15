@@ -13,7 +13,7 @@
       rel="stylesheet"
     />
 
-    <script type="module" src="js/theme.js"></script>
+    <script type="module" src="js/theme.ts"></script>
     <link rel="stylesheet" href="css/styles.css" />
   </head>
 
@@ -334,9 +334,11 @@
                 name="subject"
                 value="New question from customer"
               />
+              <!-- Spam trap for Web3Forms: hidden from people and screen readers; bots tick it. -->
               <input
                 type="checkbox"
                 name="botcheck"
+                aria-label="Leave this box empty"
                 hidden
                 tabindex="-1"
                 autocomplete="off"
@@ -422,6 +424,6 @@
 
     <!-- @include:footer -->
 
-    <script type="module" src="js/script.js"></script>
+    <script type="module" src="js/script.ts"></script>
   </body>
 </html>

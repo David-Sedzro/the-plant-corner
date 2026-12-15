@@ -57,11 +57,7 @@
         }
       };
 
-      if (systemColorScheme.addEventListener) {
-        systemColorScheme.addEventListener("change", updateForSystemPreference);
-      } else if (systemColorScheme.addListener) {
-        systemColorScheme.addListener(updateForSystemPreference);
-      }
+      systemColorScheme.addEventListener("change", updateForSystemPreference);
     }
 
     updateToggle();
