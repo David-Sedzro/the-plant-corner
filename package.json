@@ -11,6 +11,8 @@
     "typecheck": "tsc --noEmit -p .",
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
     "preview": "vite preview",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test:random": "npm test -- --randomize",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "lint": "eslint .",
