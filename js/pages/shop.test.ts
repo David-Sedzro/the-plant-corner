@@ -1,5 +1,6 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { toggleFavoriteProduct } from "../lib/favorites";
+import type { Plant } from "../types/catalogue";
 
 // import.meta.env only exists under Vite
 const catalog = await import("../lib/product-catalog");
@@ -70,6 +71,38 @@ function pagePart(selector: string): HTMLElement {
     throw new Error(`Missing ${selector}`);
   }
   return part;
+}
+
+// real plant from products.ts
+function shopPlant(id: string): Plant {
+  const product = catalog.findProduct(id);
+  if (product?.category !== "houseplants") {
+    throw new Error(`Missing plant ${id}`);
+  }
+  return product;
+}
+
+async function openProductPage(plant: Plant): Promise<void> {
+  document.body.innerHTML = `<div id="product-detail"></div>`;
+  window.location.hash = plant.id;
+  // jsdom has no scrollIntoView
+  Element.prototype.scrollIntoView = () => {};
+  jest.unstable_mockModule("../lib/product-catalog", () => ({
+    ...catalog,
+    imageUrl: (path: string) => path,
+    // the link opens this plant, stock flag included
+    findProduct: (id: string) =>
+      id === plant.id ? plant : catalog.findProduct(id),
+  }));
+  // shop.ts sets the page up when it loads
+  jest.resetModules();
+  await import("./shop");
+}
+
+function reserveButton(): HTMLButtonElement | undefined {
+  return [...document.querySelectorAll("button")].find(
+    (button) => button.textContent === "Reserve for pickup",
+  );
 }
 
 // favorites.html: listing the visitor's saved products
@@ -154,5 +187,34 @@ describe("shop filters", () => {
     expect(pagePart(".shop-results__count").textContent).toBe(
       "Showing 0 of 6 products",
     );
+  });
+});
+
+// product-details.html: offering "Reserve for pickup" only when Ama has the product
+describe("product page", () => {
+  test("shows the reserve button for a product in stock", async () => {
+    // no pickup dialog on this test page
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    await openProductPage(shopPlant("money-tree"));
+
+    expect(reserveButton()).toBeDefined();
+  });
+
+  test("hides the reserve button for a product out of stock", async () => {
+    await openProductPage({
+      ...shopPlant("money-tree"),
+      availability: { kind: "regular", inStockThisWeek: false },
+    });
+
+    expect(reserveButton()).toBeUndefined();
+  });
+
+  test("hides the reserve button for a sold product", async () => {
+    await openProductPage({
+      ...shopPlant("tall-fiddle-leaf-fig"),
+      availability: { kind: "one-off", sold: true },
+    });
+
+    expect(reserveButton()).toBeUndefined();
   });
 });
