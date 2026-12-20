@@ -31,8 +31,7 @@ const validRequest: PickupRequest = {
 
 describe("pickup request storage and deadlines", () => {
   beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date(2026, 11, 19, 9));
+    jest.useFakeTimers({ now: new Date(2026, 11, 19, 9) });
     localStorage.clear();
   });
 
@@ -99,7 +98,7 @@ describe("pickup request storage and deadlines", () => {
 
     savePickupRequest(validRequest);
 
-    expect(getPickupRequests(new Date(2026, 11, 19))).toEqual([validRequest]);
+    expect(getPickupRequests()).toEqual([validRequest]);
     expect(listener).toHaveBeenCalledTimes(1);
     window.removeEventListener(pickupRequestsChangeEvent, listener);
   });
@@ -114,11 +113,9 @@ describe("pickup request storage and deadlines", () => {
 
     removePickupRequest(validRequest.reference);
 
-    expect(
-      getPickupRequests(new Date(2026, 11, 19)).map(
-        (request) => request.reference,
-      ),
-    ).toEqual(["PU-KEEP"]);
+    expect(getPickupRequests().map((request) => request.reference)).toEqual([
+      "PU-KEEP",
+    ]);
   });
 
   test("creates a reference with the PU prefix and six unambiguous characters", () => {
