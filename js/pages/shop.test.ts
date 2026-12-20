@@ -95,18 +95,22 @@ describe("Shop catalogue filters and product links", () => {
     const category = requireElement<HTMLSelectElement>(
       '.shop-filters select[name="category"]',
     );
-    category.value = "pots-planters";
+    category.value = "houseplants";
     category.dispatchEvent(new Event("change", { bubbles: true }));
 
     const search = requireElement<HTMLInputElement>(
       '.shop-search input[name="search"]',
     );
-    search.value = "pot";
+    search.value = "plant";
     search.dispatchEvent(new Event("input", { bubbles: true }));
 
-    expect(visibleProductTitles()).toEqual(["Pots & Planters"]);
+    expect(visibleProductTitles()).toEqual([
+      "Snake Plant",
+      "Money Tree",
+      "Poinsettia",
+    ]);
     expect(document.querySelector(".shop-results__count")?.textContent).toBe(
-      "Showing 1 of 6 products",
+      "Showing 3 of 6 products",
     );
   });
 
