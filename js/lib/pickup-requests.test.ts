@@ -1,4 +1,11 @@
-import { beforeEach, describe, expect, jest, test } from "@jest/globals";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  jest,
+  test,
+} from "@jest/globals";
 import {
   canCancelOnline,
   cancelDeadline,
@@ -24,7 +31,13 @@ const validRequest: PickupRequest = {
 
 describe("pickup request storage and deadlines", () => {
   beforeEach(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(2026, 11, 19, 9));
     localStorage.clear();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   test("returns valid future requests once, soonest first, and excludes expired or malformed entries", () => {
@@ -32,18 +45,31 @@ describe("pickup request storage and deadlines", () => {
       pickupRequestsStorageKey,
       JSON.stringify([
         validRequest,
+        {
+          ...validRequest,
+          reference: "PU-EARLIER-SLOT",
+          startsAt: 7,
+        },
         { ...validRequest, reference: "PU-LATER", date: "2026-12-22" },
+        {
+          ...validRequest,
+          reference: "PU-SOONER-DATE",
+          date: "2026-12-20",
+          startsAt: 12,
+        },
+        { ...validRequest, reference: "PU-EXPIRED", date: "2026-12-18" },
         { ...validRequest, reference: "PU-UNKNOWN", productId: "missing" },
         { ...validRequest, reference: "PU-BAD-QTY", quantity: 0 },
         null,
       ]),
     );
 
-    expect(
-      getPickupRequests(new Date(2026, 11, 19, 9)).map(
-        (request) => request.reference,
-      ),
-    ).toEqual(["PU-TEST123", "PU-LATER"]);
+    expect(getPickupRequests().map((request) => request.reference)).toEqual([
+      "PU-SOONER-DATE",
+      "PU-EARLIER-SLOT",
+      "PU-TEST123",
+      "PU-LATER",
+    ]);
   });
 
   test("rejects corrupted JSON and non-array storage", () => {
