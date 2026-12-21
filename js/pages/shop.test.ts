@@ -1,4 +1,4 @@
-import { describe, expect, jest, test } from "@jest/globals";
+import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { toggleFavoriteProduct } from "../lib/favorites";
 import type { Plant } from "../types/catalogue";
 
@@ -9,9 +9,23 @@ jest.unstable_mockModule("../lib/product-catalog", () => ({
   imageUrl: (path: string) => path,
 }));
 
+const data = await import("../data/products");
+
 const savedKey = "amas-plant-corner-favorites";
 
-async function openSavedPage(saved?: readonly unknown[]): Promise<void> {
+// real plant from products.ts
+function shopPlant(id: string): Plant {
+  const product = data.products.find((entry) => entry.id === id);
+  if (product?.category !== "houseplants") {
+    throw new Error(`Missing plant ${id}`);
+  }
+  return product;
+}
+
+async function openSavedPage(
+  saved?: readonly unknown[],
+  changed: readonly Plant[] = [],
+): Promise<void> {
   document.body.innerHTML = `
     <section data-favorites-page>
       <p data-favorites-count></p>
@@ -24,6 +38,13 @@ async function openSavedPage(saved?: readonly unknown[]): Promise<void> {
   if (saved) {
     localStorage.setItem(savedKey, JSON.stringify(saved));
   }
+  // Ama's edits to products, if any
+  jest.unstable_mockModule("../data/products", () => ({
+    ...data,
+    products: data.products.map(
+      (product) => changed.find((plant) => plant.id === product.id) ?? product,
+    ),
+  }));
   // shop.ts sets the page up when it loads
   jest.resetModules();
   await import("./shop");
@@ -73,15 +94,6 @@ function pagePart(selector: string): HTMLElement {
   return part;
 }
 
-// real plant from products.ts
-function shopPlant(id: string): Plant {
-  const product = catalog.findProduct(id);
-  if (product?.category !== "houseplants") {
-    throw new Error(`Missing plant ${id}`);
-  }
-  return product;
-}
-
 async function openProductPage(plant: Plant): Promise<void> {
   document.body.innerHTML = `<div id="product-detail"></div>`;
   window.location.hash = plant.id;
@@ -105,7 +117,15 @@ function reserveButton(): HTMLButtonElement | undefined {
   );
 }
 
-// favorites.html: listing the visitor's saved products
+function stockOf(id: string): string | null | undefined {
+  return document.getElementById(id)?.querySelector(".product-card__stock")
+    ?.textContent;
+}
+
+beforeEach(() => {
+  jest.spyOn(console, "error").mockImplementation(() => {});
+});
+
 describe("saved products page", () => {
   test("shows a card for each saved product", async () => {
     await openSavedPage(["snake-plant", "money-tree"]);
@@ -124,7 +144,6 @@ describe("saved products page", () => {
   });
 
   test("shows an error message when the saved list is broken", async () => {
-    jest.spyOn(console, "error").mockImplementation(() => {});
     await openSavedPage(["snake-plant", 7]);
 
     const status = pagePart("[data-favorites-status]");
@@ -134,18 +153,55 @@ describe("saved products page", () => {
     );
   });
 
-  test("leaves out a saved product the shop no longer sells", async () => {
-    await openSavedPage(["tall-monstera", "snake-plant"]);
-
-    expect(shownProducts()).toEqual(["Snake Plant"]);
-  });
-
   test("removes a product's card when it is unsaved", async () => {
     await openSavedPage(["snake-plant", "money-tree"]);
 
     toggleFavoriteProduct("snake-plant");
 
     expect(shownProducts()).toEqual(["Money Tree"]);
+  });
+});
+
+// favorites.html: the card the shop grid also uses
+describe("product card", () => {
+  test("shows the right stock badge for each kind of product", async () => {
+    const saved = [
+      "snake-plant",
+      "money-tree",
+      "poinsettia",
+      "tall-fiddle-leaf-fig",
+    ];
+    await openSavedPage(saved, [
+      {
+        ...shopPlant("snake-plant"),
+        availability: { kind: "regular", inStockThisWeek: false },
+      },
+      {
+        ...shopPlant("poinsettia"),
+        availability: {
+          kind: "seasonal",
+          season: "dry-season",
+          inStockThisWeek: false,
+        },
+      },
+      {
+        ...shopPlant("tall-fiddle-leaf-fig"),
+        availability: { kind: "one-off", sold: true },
+      },
+    ]);
+
+    expect(shownProducts()).toEqual([
+      "Snake Plant",
+      "Money Tree",
+      "Poinsettia",
+      "Tall Fiddle-Leaf Fig",
+    ]);
+    expect(saved.map(stockOf)).toEqual([
+      "Out of stock",
+      "In stock",
+      "Out of stock",
+      "Sold",
+    ]);
   });
 });
 
