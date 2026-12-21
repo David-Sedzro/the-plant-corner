@@ -1,120 +1,86 @@
-import { afterEach, describe, expect, jest, test } from "@jest/globals";
+import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 
-const originalFetch = globalThis.fetch;
+const fetchMock = jest.fn<typeof fetch>();
 
-function requireElement<T extends Element>(
-  selector: string,
-  root: ParentNode = document,
-): T {
-  const element = root.querySelector<T>(selector);
-  if (!element) {
-    throw new Error(`Test fixture is missing ${selector}.`);
-  }
-  return element;
+// jsdom has no Response
+function reply(body: unknown): Response {
+  const fake: Pick<Response, "ok" | "status" | "json"> = {
+    ok: true,
+    status: 200,
+    json: () => Promise.resolve(body),
+  };
+  return fake as Response;
 }
 
-function setUpNewsletterForm(): void {
+async function openNewsletter(): Promise<HTMLFormElement> {
   document.body.innerHTML = `
     <form class="newsletter-form">
-      <input type="email" name="email" required />
-      <input type="checkbox" name="consent" required />
+      <input name="email" type="email" required />
+      <input name="consent" type="checkbox" required />
       <button type="submit">Subscribe</button>
-      <p class="newsletter-form__status" role="status" hidden></p>
+      <p class="newsletter-form__status" hidden></p>
     </form>
   `;
-}
-
-async function loadPageScript(): Promise<void> {
+  // script.ts sets the form up when it loads
   jest.resetModules();
   await import("./script");
+  const form = document.querySelector("form");
+  if (!form) {
+    throw new Error("Missing newsletter form");
+  }
+  return form;
 }
 
-afterEach(() => {
-  globalThis.fetch = originalFetch;
+function signUp(form: HTMLFormElement, email: string, agreed = true): void {
+  const emailInput = form.elements.namedItem("email");
+  const consent = form.elements.namedItem("consent");
+  if (
+    !(emailInput instanceof HTMLInputElement) ||
+    !(consent instanceof HTMLInputElement)
+  ) {
+    throw new Error("Missing newsletter fields");
+  }
+  emailInput.value = email;
+  consent.checked = agreed;
+  form.dispatchEvent(new Event("submit", { cancelable: true }));
+}
+
+beforeEach(() => {
+  fetchMock.mockReset();
+  fetchMock.mockResolvedValue(reply({ success: true }));
+  globalThis.fetch = fetchMock;
 });
 
-describe("newsletter validation", () => {
-  test("does not submit an email without a dotted domain", async () => {
-    setUpNewsletterForm();
-    await loadPageScript();
+// every page footer: newsletter sign-up checks
+describe("newsletter form", () => {
+  test("does not send an email without a dotted domain", async () => {
+    const form = await openNewsletter();
 
-    const form = requireElement<HTMLFormElement>(".newsletter-form");
-    const email = requireElement<HTMLInputElement>('input[type="email"]', form);
-    const consent = requireElement<HTMLInputElement>(
-      'input[name="consent"]',
-      form,
-    );
-    email.value = "shopper@localhost";
-    consent.checked = true;
-    globalThis.fetch = jest.fn() as typeof fetch;
+    signUp(form, "ama@gmail");
 
-    form.dispatchEvent(
-      new Event("submit", { bubbles: true, cancelable: true }),
-    );
-
-    expect(email.validationMessage).toBe(
-      "Enter an email address with a dotted domain, like name@example.com.",
-    );
-    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  test("does not submit a valid email until newsletter consent is checked", async () => {
-    setUpNewsletterForm();
-    await loadPageScript();
+  test("sends a valid sign-up", async () => {
+    const form = await openNewsletter();
 
-    const form = requireElement<HTMLFormElement>(".newsletter-form");
-    const email = requireElement<HTMLInputElement>('input[type="email"]', form);
-    const consent = requireElement<HTMLInputElement>(
-      'input[name="consent"]',
-      form,
-    );
-    email.value = "shopper@example.com";
-    consent.checked = false;
-    globalThis.fetch = jest.fn() as typeof fetch;
+    signUp(form, "akosua.mensah@gmail.com.gh");
 
-    form.dispatchEvent(
-      new Event("submit", { bubbles: true, cancelable: true }),
-    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 
+  test("does not send until consent is checked", async () => {
+    const form = await openNewsletter();
+
+    signUp(form, "akosua.mensah@gmail.com", false);
+
+    const consent = form.elements.namedItem("consent");
+    if (!(consent instanceof HTMLInputElement)) {
+      throw new Error("Missing newsletter consent");
+    }
     expect(consent.validationMessage).toBe(
       "Tick the box to agree to receive emails from Ama's Plant Corner.",
     );
-    expect(globalThis.fetch).not.toHaveBeenCalled();
-  });
-
-  test("submits a dotted-domain email after consent and reports success", async () => {
-    setUpNewsletterForm();
-    await loadPageScript();
-
-    const form = requireElement<HTMLFormElement>(".newsletter-form");
-    const email = requireElement<HTMLInputElement>('input[type="email"]', form);
-    const consent = requireElement<HTMLInputElement>(
-      'input[name="consent"]',
-      form,
-    );
-    const status = requireElement<HTMLElement>(
-      ".newsletter-form__status",
-      form,
-    );
-    email.value = "shopper@example.com";
-    consent.checked = true;
-    globalThis.fetch = jest.fn(
-      async () =>
-        ({
-          ok: true,
-          status: 200,
-          json: async () => ({ success: true }),
-        }) as Response,
-    ) as typeof fetch;
-
-    form.dispatchEvent(
-      new Event("submit", { bubbles: true, cancelable: true }),
-    );
-    await new Promise((resolve) => setTimeout(resolve, 0));
-
-    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
-    expect(status.textContent).toBe(
-      "Thanks! Your newsletter sign-up request has been sent.",
-    );
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

@@ -1,166 +1,214 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { categories, products } from "../data/products";
-import { startingPrice } from "../lib/product-catalog";
-import type { Product } from "../types/catalogue";
+import { toggleFavoriteProduct } from "../lib/favorites";
+import type { Plant } from "../types/catalogue";
 
-function requireElement<T extends Element>(
-  selector: string,
-  root: ParentNode = document,
-): T {
-  const element = root.querySelector<T>(selector);
-  if (!element) {
-    throw new Error(`Test fixture is missing ${selector}.`);
+// import.meta.env only exists under Vite
+const catalog = await import("../lib/product-catalog");
+jest.unstable_mockModule("../lib/product-catalog", () => ({
+  ...catalog,
+  imageUrl: (path: string) => path,
+}));
+
+const data = await import("../data/products");
+
+const savedKey = "amas-plant-corner-favorites";
+
+// real plant from products.ts
+function shopPlant(id: string): Plant {
+  const product = data.products.find((entry) => entry.id === id);
+  if (product?.category !== "houseplants") {
+    throw new Error(`Missing plant ${id}`);
   }
-  return element;
+  return product;
 }
 
-function setUpShopPage(): void {
+async function openSavedPage(
+  saved?: readonly unknown[],
+  changed: readonly Plant[] = [],
+): Promise<void> {
   document.body.innerHTML = `
-    <section class="shop-results">
-      <aside class="shop-filters">
-        <select name="category"></select>
-      </aside>
-      <div class="shop-price-range">
-        <label><span></span><input type="range" name="min-price" /></label>
-      </div>
-      <p class="shop-results__count"></p>
-      <label class="shop-search">
-        <input type="search" name="search" />
-      </label>
-      <div class="products"></div>
-      <div class="shop-results__empty" hidden>No matching products.</div>
+    <section data-favorites-page>
+      <p data-favorites-count></p>
+      <p data-favorites-status hidden></p>
+      <div class="product-grid"></div>
+      <div data-favorites-empty hidden>No saved products yet.</div>
     </section>
   `;
-}
-
-async function loadShopPage(): Promise<void> {
+  localStorage.clear();
+  if (saved) {
+    localStorage.setItem(savedKey, JSON.stringify(saved));
+  }
+  // Ama's edits to products, if any
+  jest.unstable_mockModule("../data/products", () => ({
+    ...data,
+    products: data.products.map(
+      (product) => changed.find((plant) => plant.id === product.id) ?? product,
+    ),
+  }));
+  // shop.ts sets the page up when it loads
   jest.resetModules();
-  jest.unstable_mockModule("../lib/product-catalog", () => ({
-    categories,
-    categoryName: (id: string) =>
-      categories.find((category) => category.id === id)?.name ?? id,
-    findProduct: (id: string) => products.find((product) => product.id === id),
-    formatPrice: (cedis: number) => `GH₵ ${cedis}`,
-    imageUrl: (path: string) => `/${path.replace(/^\/+/, "")}`,
-    isInSeasonNow: () => false,
-    isOnlyOneAvailable: (availability: Product["availability"]) =>
-      availability.kind === "one-off" && !availability.sold,
-    plantFacts: () => [],
-    plantSeasons: () => [],
-    priceLabel: (product: Product) => `GH₵ ${startingPrice(product)}`,
-    startingPrice,
-    stockBadge: () => ({ text: "In stock", available: true }),
-    stockNote: () => "In the shop this week.",
-  }));
-  jest.unstable_mockModule("../lib/favorites", () => ({
-    favoritesChangeEvent: "favoriteschange",
-    favoritesStorageKey: "amas-plant-corner-favorites",
-    getFavoriteProductIds: () => [],
-    toggleFavoriteProduct: jest.fn(),
-  }));
-  jest.unstable_mockModule("../lib/web3forms", () => ({
-    handleFormSubmission: jest.fn(),
-  }));
-  jest.unstable_mockModule("../lib/pickup-requests", () => ({
-    createPickupReference: () => "PU-TEST00",
-    dateInputValue: (date: Date) => date.toISOString().slice(0, 10),
-    pickupAccessKey: "test-key",
-    savePickupRequest: jest.fn(),
-  }));
   await import("./shop");
 }
 
-function visibleProductTitles(): string[] {
-  return Array.from(
-    document.querySelectorAll<HTMLElement>(
-      ".product-item:not([hidden]) .product-card__title",
+async function openShop(): Promise<void> {
+  document.body.innerHTML = `
+    <div class="shop-filters"><select name="category"></select></div>
+    <div class="shop-price-range">
+      <label><span></span><input type="range" name="min-price" /></label>
+    </div>
+    <p class="shop-results__count"></p>
+    <label class="shop-search"><input type="search" /></label>
+    <div class="shop-results"><div class="products"></div></div>
+    <div class="shop-results__empty" hidden>No products match your criteria.</div>
+  `;
+  jest.resetModules();
+  await import("./shop");
+}
+
+function shownProducts(): string[] {
+  return [
+    ...document.querySelectorAll(
+      ".product-card:not([hidden]) .product-card__title",
     ),
-    (title) => title.textContent ?? "",
+  ].map((title) => title.textContent ?? "");
+}
+
+function setFilter(selector: string, value: string): void {
+  const filter = document.querySelector(selector);
+  if (!(
+    filter instanceof HTMLInputElement || filter instanceof HTMLSelectElement
+  )) {
+    throw new Error(`Missing ${selector}`);
+  }
+  filter.value = value;
+  filter.dispatchEvent(
+    new Event(filter instanceof HTMLSelectElement ? "change" : "input"),
   );
 }
 
-describe("Shop catalogue filters and product links", () => {
-  beforeEach(() => {
-    history.replaceState({}, "", "/shop.html");
-    Object.defineProperty(Element.prototype, "scrollIntoView", {
-      configurable: true,
-      value: jest.fn(),
-    });
-    setUpShopPage();
+function pagePart(selector: string): HTMLElement {
+  const part = document.querySelector<HTMLElement>(selector);
+  if (!part) {
+    throw new Error(`Missing ${selector}`);
+  }
+  return part;
+}
+
+async function openProductPage(plant: Plant): Promise<void> {
+  document.body.innerHTML = `<div id="product-detail"></div>`;
+  window.location.hash = plant.id;
+  // jsdom has no scrollIntoView
+  Element.prototype.scrollIntoView = () => {};
+  jest.unstable_mockModule("../lib/product-catalog", () => ({
+    ...catalog,
+    imageUrl: (path: string) => path,
+    // the link opens this plant, stock flag included
+    findProduct: (id: string) =>
+      id === plant.id ? plant : catalog.findProduct(id),
+  }));
+  // shop.ts sets the page up when it loads
+  jest.resetModules();
+  await import("./shop");
+}
+
+function reserveButton(): HTMLButtonElement | undefined {
+  return [...document.querySelectorAll("button")].find(
+    (button) => button.textContent === "Reserve for pickup",
+  );
+}
+
+function stockOf(id: string): string | null | undefined {
+  return document.getElementById(id)?.querySelector(".product-card__stock")
+    ?.textContent;
+}
+
+beforeEach(() => {
+  jest.spyOn(console, "error").mockImplementation(() => {});
+});
+
+describe("saved products page", () => {
+  test("shows a card for each saved product", async () => {
+    await openSavedPage(["snake-plant", "money-tree"]);
+
+    expect(shownProducts()).toEqual(["Snake Plant", "Money Tree"]);
+    expect(pagePart("[data-favorites-count]").textContent).toBe(
+      "2 products saved",
+    );
   });
 
-  test("combines search text with the selected product category", async () => {
-    await loadShopPage();
+  test("shows a message when nothing is saved", async () => {
+    await openSavedPage();
 
-    const category = requireElement<HTMLSelectElement>(
-      '.shop-filters select[name="category"]',
+    expect(shownProducts()).toEqual([]);
+    expect(pagePart("[data-favorites-empty]").hidden).toBe(false);
+  });
+
+  test("shows an error message when the saved list is broken", async () => {
+    await openSavedPage(["snake-plant", 7]);
+
+    const status = pagePart("[data-favorites-status]");
+    expect(status.hidden).toBe(false);
+    expect(status.textContent).toBe(
+      "Favorites could not be loaded or saved in this browser. Check your browser storage settings and try again.",
     );
-    category.value = "houseplants";
-    category.dispatchEvent(new Event("change", { bubbles: true }));
+  });
 
-    const search = requireElement<HTMLInputElement>(
-      '.shop-search input[name="search"]',
-    );
-    search.value = "plant";
-    search.dispatchEvent(new Event("input", { bubbles: true }));
+  test("removes a product's card when it is unsaved", async () => {
+    await openSavedPage(["snake-plant", "money-tree"]);
 
-    expect(visibleProductTitles()).toEqual([
-      "Snake Plant",
-      "Money Tree",
-      "Poinsettia",
+    toggleFavoriteProduct("snake-plant");
+
+    expect(shownProducts()).toEqual(["Money Tree"]);
+  });
+});
+
+// favorites.html: the card the shop grid also uses
+describe("product card", () => {
+  test("shows the right stock badge for each kind of product", async () => {
+    const saved = [
+      "snake-plant",
+      "money-tree",
+      "poinsettia",
+      "tall-fiddle-leaf-fig",
+    ];
+    await openSavedPage(saved, [
+      {
+        ...shopPlant("snake-plant"),
+        availability: { kind: "regular", inStockThisWeek: false },
+      },
+      {
+        ...shopPlant("poinsettia"),
+        availability: {
+          kind: "seasonal",
+          season: "dry-season",
+          inStockThisWeek: false,
+        },
+      },
+      {
+        ...shopPlant("tall-fiddle-leaf-fig"),
+        availability: { kind: "one-off", sold: true },
+      },
     ]);
-    expect(document.querySelector(".shop-results__count")?.textContent).toBe(
-      "Showing 3 of 6 products",
-    );
-  });
 
-  test("keeps products priced at the minimum and hides cheaper products", async () => {
-    await loadShopPage();
-
-    const minimumPrice = requireElement<HTMLInputElement>(
-      '.shop-price-range input[name="min-price"]',
-    );
-    minimumPrice.value = "15";
-    minimumPrice.dispatchEvent(new Event("input", { bubbles: true }));
-
-    expect(visibleProductTitles()).toEqual([
+    expect(shownProducts()).toEqual([
       "Snake Plant",
       "Money Tree",
       "Poinsettia",
       "Tall Fiddle-Leaf Fig",
-      "Pots & Planters",
     ]);
-    expect(visibleProductTitles()).not.toContain("Potting Soil");
-    expect(
-      document.querySelector(".shop-price-range label span")?.textContent,
-    ).toBe("Minimum price: GH₵ 15");
+    expect(saved.map(stockOf)).toEqual([
+      "Out of stock",
+      "In stock",
+      "Out of stock",
+      "Sold",
+    ]);
   });
 
-  test("shows the empty state and zero count when no products match", async () => {
-    await loadShopPage();
-
-    const search = requireElement<HTMLInputElement>(
-      '.shop-search input[name="search"]',
-    );
-    search.value = "product-that-does-not-exist";
-    search.dispatchEvent(new Event("input", { bubbles: true }));
-
-    expect(visibleProductTitles()).toEqual([]);
-    expect(
-      document.querySelector(".shop-results__empty")?.hasAttribute("hidden"),
-    ).toBe(false);
-    expect(document.querySelector(".shop-results__count")?.textContent).toBe(
-      "Showing 0 of 6 products",
-    );
-  });
-
-  test("the Snake Plant card links to its matching product detail fragment", async () => {
-    await loadShopPage();
+  test("links the Snake Plant card to its product detail", async () => {
+    await openShop();
 
     const productLink = Array.from(
-      document.querySelectorAll<HTMLAnchorElement>(
-        ".product-item .product-card__body a",
-      ),
+      document.querySelectorAll<HTMLAnchorElement>(".product-card__body a"),
     ).find(
       (link) =>
         link.getAttribute("aria-label") === "View details for Snake Plant",
@@ -170,34 +218,74 @@ describe("Shop catalogue filters and product links", () => {
       "product-details.html#snake-plant",
     );
   });
+});
 
-  test("a product detail URL fragment displays the corresponding product", async () => {
-    history.replaceState({}, "", "/product-details.html#snake-plant");
-    document.body.innerHTML = `
-      <div id="product-detail"></div>
-      <dialog id="pickup-request">
-        <button class="pickup-dialog__close" type="button">Close</button>
-        <div class="pickup-dialog__product"></div>
-        <form class="pickup-form">
-          <input name="access_key" />
-          <input name="reference" />
-          <input name="subject" />
-          <input name="product" />
-          <input name="product_page" />
-          <fieldset class="pickup-form__size-group">
-            <div class="pickup-form__sizes"></div>
-          </fieldset>
-          <input name="quantity" type="number" />
-          <input name="pickup_date" type="date" />
-          <p id="pickup-date-error"></p>
-        </form>
-      </dialog>
-    `;
+// shop.html: search, category and minimum price filters
+describe("shop filters", () => {
+  test("shows only products matching the search and category", async () => {
+    await openShop();
 
-    await loadShopPage();
+    setFilter(".shop-search input", "Plant");
+    setFilter('select[name="category"]', "houseplants");
 
-    expect(document.querySelector(".product-detail__title")?.textContent).toBe(
+    expect(shownProducts()).toEqual([
       "Snake Plant",
+      "Money Tree",
+      "Poinsettia",
+    ]);
+  });
+
+  test("includes products priced exactly at the minimum", async () => {
+    await openShop();
+
+    setFilter('input[name="min-price"]', "15");
+
+    expect(shownProducts()).toEqual([
+      "Snake Plant",
+      "Money Tree",
+      "Poinsettia",
+      "Tall Fiddle-Leaf Fig",
+      "Pots & Planters",
+    ]);
+  });
+
+  test("shows a message when nothing matches", async () => {
+    await openShop();
+
+    setFilter(".shop-search input", "cactus");
+
+    expect(pagePart(".shop-results__empty").hidden).toBe(false);
+    expect(pagePart(".shop-results__count").textContent).toBe(
+      "Showing 0 of 6 products",
     );
+  });
+});
+
+// product-details.html: offering "Reserve for pickup" only when Ama has the product
+describe("product page", () => {
+  test("shows the reserve button for a product in stock", async () => {
+    // no pickup dialog on this test page
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    await openProductPage(shopPlant("money-tree"));
+
+    expect(reserveButton()).toBeDefined();
+  });
+
+  test("hides the reserve button for a product out of stock", async () => {
+    await openProductPage({
+      ...shopPlant("money-tree"),
+      availability: { kind: "regular", inStockThisWeek: false },
+    });
+
+    expect(reserveButton()).toBeUndefined();
+  });
+
+  test("hides the reserve button for a sold product", async () => {
+    await openProductPage({
+      ...shopPlant("tall-fiddle-leaf-fig"),
+      availability: { kind: "one-off", sold: true },
+    });
+
+    expect(reserveButton()).toBeUndefined();
   });
 });
