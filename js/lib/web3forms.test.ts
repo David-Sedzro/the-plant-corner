@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { handleFormSubmission } from "./web3forms";
+import { handleFormSubmission, sendToWeb3Forms } from "./web3forms";
 
 const thanks = "Thanks! Your message has been sent to Ama.";
 const failure =
@@ -114,5 +114,63 @@ describe("handleFormSubmission", () => {
 
     expect(status.textContent).toBe(failure);
     expect(new FormData(form).get("question")).toBe("Do you deliver to Osu?");
+  });
+
+  test("rejects an HTTP error even if the JSON says success", async () => {
+    fetchMock.mockResolvedValue(reply({ success: true }, 500));
+
+    await expect(sendToWeb3Forms(new FormData())).rejects.toThrow(
+      "Web3Forms request failed (500)",
+    );
+  });
+
+  test("runs the sent callback only after acceptance", async () => {
+    fetchMock.mockResolvedValue(reply({ success: true }));
+    document.body.innerHTML = `
+      <form>
+        <input name="name" value="Ama" required />
+        <button type="submit">Send</button>
+        <p role="status" hidden></p>
+      </form>
+    `;
+    const form = document.querySelector("form");
+    const status = document.querySelector<HTMLElement>("[role=status]");
+    if (!form || !status) {
+      throw new Error("Callback form markup is incomplete.");
+    }
+    const onSent = jest.fn<(sent: FormData) => string>(
+      () => "Saved with reference PU-123",
+    );
+
+    handleFormSubmission(form, status, thanks, undefined, onSent);
+    pressSend(form);
+    await settle();
+
+    expect(onSent).toHaveBeenCalledTimes(1);
+    expect(status.textContent).toBe("Saved with reference PU-123");
+  });
+
+  test("does not run the sent callback after failure", async () => {
+    fetchMock.mockResolvedValue(reply({ success: false }));
+    document.body.innerHTML = `
+      <form>
+        <input name="name" value="Ama" required />
+        <button type="submit">Send</button>
+        <p role="status" hidden></p>
+      </form>
+    `;
+    const form = document.querySelector("form");
+    const status = document.querySelector<HTMLElement>("[role=status]");
+    if (!form || !status) {
+      throw new Error("Callback form markup is incomplete.");
+    }
+    const onSent = jest.fn<(sent: FormData) => string>(() => "Saved");
+
+    handleFormSubmission(form, status, thanks, undefined, onSent);
+    pressSend(form);
+    await settle();
+
+    expect(onSent).not.toHaveBeenCalled();
+    expect(status.textContent).toContain("couldn't send");
   });
 });

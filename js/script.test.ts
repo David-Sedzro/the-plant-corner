@@ -31,7 +31,7 @@ async function openNewsletter(): Promise<HTMLFormElement> {
   return form;
 }
 
-function signUp(form: HTMLFormElement, email: string): void {
+function signUp(form: HTMLFormElement, email: string, agreed = true): void {
   const emailInput = form.elements.namedItem("email");
   const consent = form.elements.namedItem("consent");
   if (
@@ -41,7 +41,7 @@ function signUp(form: HTMLFormElement, email: string): void {
     throw new Error("Missing newsletter fields");
   }
   emailInput.value = email;
-  consent.checked = true;
+  consent.checked = agreed;
   form.dispatchEvent(new Event("submit", { cancelable: true }));
 }
 
@@ -67,5 +67,20 @@ describe("newsletter form", () => {
     signUp(form, "akosua.mensah@gmail.com.gh");
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  test("does not send until consent is checked", async () => {
+    const form = await openNewsletter();
+
+    signUp(form, "akosua.mensah@gmail.com", false);
+
+    const consent = form.elements.namedItem("consent");
+    if (!(consent instanceof HTMLInputElement)) {
+      throw new Error("Missing newsletter consent");
+    }
+    expect(consent.validationMessage).toBe(
+      "Tick the box to agree to receive emails from Ama's Plant Corner.",
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

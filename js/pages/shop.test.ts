@@ -203,6 +203,21 @@ describe("product card", () => {
       "Sold",
     ]);
   });
+
+  test("links the Snake Plant card to its product detail", async () => {
+    await openShop();
+
+    const productLink = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>(".product-card__body a"),
+    ).find(
+      (link) =>
+        link.getAttribute("aria-label") === "View details for Snake Plant",
+    );
+
+    expect(productLink?.getAttribute("href")).toBe(
+      "product-details.html#snake-plant",
+    );
+  });
 });
 
 // shop.html: search, category and minimum price filters
@@ -219,21 +234,21 @@ describe("shop filters", () => {
       "Poinsettia",
     ]);
   });
-  // test if the price filter returns the correct products based on the price
-  test("shows only products at or above the minimum price", async () => {
-    await openShop();
-    setFilter('input[name="min-price"]', "30");
 
-    setFilter('input[name="min-price"]', "20");
+  test("includes products priced exactly at the minimum", async () => {
+    await openShop();
+
+    setFilter('input[name="min-price"]', "15");
 
     expect(shownProducts()).toEqual([
       "Snake Plant",
+      "Money Tree",
       "Poinsettia",
       "Tall Fiddle-Leaf Fig",
+      "Pots & Planters",
     ]);
   });
 
-  //test what the user see when their filter does not return any products or match their search criteria
   test("shows a message when nothing matches", async () => {
     await openShop();
 
