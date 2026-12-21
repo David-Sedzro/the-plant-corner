@@ -1,3 +1,5 @@
+/// <reference types="node" />
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 
 const fetchMock = jest.fn<typeof fetch>();
@@ -45,6 +47,26 @@ function signUp(form: HTMLFormElement, email: string, agreed = true): void {
   form.dispatchEvent(new Event("submit", { cancelable: true }));
 }
 
+// the real page, so a label removed from index.html is noticed
+function openHomePage(): void {
+  document.body.innerHTML = readFileSync(
+    new URL("../index.html", import.meta.url),
+    "utf8",
+  );
+}
+
+// what a screen reader reads: the label, without hidden parts like the "*"
+function labelOf(field: HTMLInputElement | HTMLTextAreaElement): string {
+  const label = field.labels?.[0]?.cloneNode(true);
+  if (!(label instanceof HTMLElement)) {
+    return "";
+  }
+  for (const hidden of label.querySelectorAll("[aria-hidden='true']")) {
+    hidden.remove();
+  }
+  return (label.textContent ?? "").replace(/\s+/g, " ").trim();
+}
+
 beforeEach(() => {
   fetchMock.mockReset();
   fetchMock.mockResolvedValue(reply({ success: true }));
@@ -82,5 +104,32 @@ describe("newsletter form", () => {
       "Tick the box to agree to receive emails from Ama's Plant Corner.",
     );
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+// index.html: what assistive technology gets from the contact form
+describe("contact form accessibility", () => {
+  test("labels each field the visitor fills in", () => {
+    openHomePage();
+
+    const fields = document.querySelectorAll<
+      HTMLInputElement | HTMLTextAreaElement
+    >(".contact-form :is(input, textarea):not([type='hidden'], [hidden])");
+
+    expect([...fields].map(labelOf)).toEqual([
+      "Your name",
+      "Phone or WhatsApp",
+      "Email (optional)",
+      "Your message",
+    ]);
+  });
+
+  // role="status" makes the sent or failed message read out
+  test("marks the result message as a status", () => {
+    openHomePage();
+
+    const message = document.querySelector(".contact-form__status");
+
+    expect(message?.getAttribute("role")).toBe("status");
   });
 });

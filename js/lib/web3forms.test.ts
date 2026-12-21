@@ -58,6 +58,14 @@ function pressSend(form: HTMLFormElement): void {
   form.dispatchEvent(new Event("submit", { cancelable: true }));
 }
 
+function sendButton(form: HTMLFormElement): HTMLButtonElement {
+  const button = form.querySelector("button");
+  if (!button) {
+    throw new Error("Missing send button");
+  }
+  return button;
+}
+
 function settle(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
@@ -172,5 +180,41 @@ describe("handleFormSubmission", () => {
 
     expect(onSent).not.toHaveBeenCalled();
     expect(status.textContent).toContain("couldn't send");
+  });
+});
+
+// contact form send button: what assistive technology gets while sending
+describe("send button accessibility", () => {
+  // disabled and aria-busy="true" until Web3Forms replies
+  test("marks the send button busy while sending", () => {
+    // no reply yet
+    fetchMock.mockReturnValue(new Promise<Response>(() => {}));
+    const { form } = contactForm();
+    fillIn(form);
+
+    pressSend(form);
+
+    const button = sendButton(form);
+    expect([button.disabled, button.getAttribute("aria-busy")]).toEqual([
+      true,
+      "true",
+    ]);
+  });
+
+  // enabled, aria-busy removed, text back to "Send message"
+  test("restores the send button after sending fails", async () => {
+    fetchMock.mockResolvedValue(reply({ success: false }));
+    const { form } = contactForm();
+    fillIn(form);
+
+    pressSend(form);
+    await settle();
+
+    const button = sendButton(form);
+    expect([
+      button.disabled,
+      button.getAttribute("aria-busy"),
+      button.textContent,
+    ]).toEqual([false, null, "Send message"]);
   });
 });

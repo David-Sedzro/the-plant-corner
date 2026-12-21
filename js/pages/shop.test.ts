@@ -122,6 +122,13 @@ function stockOf(id: string): string | null | undefined {
     ?.textContent;
 }
 
+function heartLabel(id: string): string | null | undefined {
+  return document
+    .getElementById(id)
+    ?.querySelector(".favorite-toggle")
+    ?.getAttribute("aria-label");
+}
+
 beforeEach(() => {
   jest.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -217,6 +224,55 @@ describe("product card", () => {
     expect(productLink?.getAttribute("href")).toBe(
       "product-details.html#snake-plant",
     );
+  });
+});
+
+// shop.html: what assistive technology gets from each product card
+describe("product card accessibility", () => {
+  // Snake Plant saved, Money Tree not
+  test("names the favourite button to add or remove its plant", async () => {
+    localStorage.clear();
+    await openShop();
+
+    toggleFavoriteProduct("snake-plant");
+
+    expect([heartLabel("snake-plant"), heartLabel("money-tree")]).toEqual([
+      "Remove Snake Plant from favorites",
+      "Add Money Tree to favorites",
+    ]);
+  });
+
+  // each card's alt attribute against photo.alt in products.ts
+  test("uses the product's alt text for each card image", async () => {
+    await openShop();
+
+    const photos = data.products.map(
+      (product) =>
+        document.getElementById(product.id)?.querySelector("img")?.alt,
+    );
+
+    expect(photos).toEqual(data.products.map((product) => product.photo.alt));
+  });
+
+  // Snake Plant card: h2 title, link aria-label, aria-hidden heart icon
+  test("marks the name as a heading, names the link and hides the heart icon", async () => {
+    await openShop();
+
+    const card = pagePart("#snake-plant");
+
+    expect({
+      heading: card.querySelector("h2")?.textContent,
+      link: card
+        .querySelector(".product-card__body a")
+        ?.getAttribute("aria-label"),
+      heartIcon: card
+        .querySelector(".favorite-toggle svg")
+        ?.getAttribute("aria-hidden"),
+    }).toEqual({
+      heading: "Snake Plant",
+      link: "View details for Snake Plant",
+      heartIcon: "true",
+    });
   });
 });
 
