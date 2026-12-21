@@ -111,6 +111,23 @@ async function openProductPage(plant: Plant): Promise<void> {
   await import("./shop");
 }
 
+async function openProductPageWithUnknownId(): Promise<void> {
+  document.body.innerHTML = `<div id="product-detail"></div>`;
+  window.history.replaceState(
+    null,
+    "",
+    "product-details.html?id=removed-plant#removed-plant",
+  );
+  Element.prototype.scrollIntoView = () => {};
+  jest.unstable_mockModule("../lib/product-catalog", () => ({
+    ...catalog,
+    imageUrl: (path: string) => path,
+    findProduct: () => undefined,
+  }));
+  jest.resetModules();
+  await import("./shop");
+}
+
 function reserveButton(): HTMLButtonElement | undefined {
   return [...document.querySelectorAll("button")].find(
     (button) => button.textContent === "Reserve for pickup",
@@ -263,6 +280,22 @@ describe("shop filters", () => {
 
 // product-details.html: offering "Reserve for pickup" only when Ama has the product
 describe("product page", () => {
+  test("shows a recoverable fallback for an unknown or removed product ID", async () => {
+    await openProductPageWithUnknownId();
+
+    const root = pagePart("#product-detail");
+    expect(root.textContent).toContain(
+      "Choose a product from the shop to see its details.",
+    );
+    expect(document.querySelector(".product-detail")).toBeNull();
+
+    const backLink = root.querySelector<HTMLAnchorElement>(
+      ".product-detail__back",
+    );
+    expect(backLink?.textContent).toBe("Back to shop");
+    expect(backLink?.getAttribute("href")).toBe("shop.html");
+  });
+
   test("shows the reserve button for a product in stock", async () => {
     // no pickup dialog on this test page
     jest.spyOn(console, "error").mockImplementation(() => {});
