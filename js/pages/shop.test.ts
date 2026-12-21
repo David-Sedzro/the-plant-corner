@@ -50,9 +50,39 @@ async function openSavedPage(
   await import("./shop");
 }
 
+async function openShop(): Promise<void> {
+  document.body.innerHTML = `
+    <div class="shop-filters"><select name="category"></select></div>
+    <div class="shop-price-range">
+      <label><span></span><input type="range" name="min-price" /></label>
+    </div>
+    <p class="shop-results__count"></p>
+    <label class="shop-search"><input type="search" /></label>
+    <div class="shop-results"><div class="products"></div></div>
+    <div class="shop-results__empty" hidden>No products match your criteria.</div>
+  `;
+  jest.resetModules();
+  await import("./shop");
+}
+
 function shownProducts(): string[] {
-  return [...document.querySelectorAll(".product-card__title")].map(
-    (title) => title.textContent ?? "",
+  return [
+    ...document.querySelectorAll(
+      ".product-card:not([hidden]) .product-card__title",
+    ),
+  ].map((title) => title.textContent ?? "");
+}
+
+function setFilter(selector: string, value: string): void {
+  const filter = document.querySelector(selector);
+  if (!(
+    filter instanceof HTMLInputElement || filter instanceof HTMLSelectElement
+  )) {
+    throw new Error(`Missing ${selector}`);
+  }
+  filter.value = value;
+  filter.dispatchEvent(
+    new Event(filter instanceof HTMLSelectElement ? "change" : "input"),
   );
 }
 
@@ -149,5 +179,46 @@ describe("product card", () => {
       "Out of stock",
       "Sold",
     ]);
+  });
+});
+
+// shop.html: search, category and minimum price filters
+describe("shop filters", () => {
+  test("shows only products matching the search and category", async () => {
+    await openShop();
+
+    setFilter(".shop-search input", "Plant");
+    setFilter('select[name="category"]', "houseplants");
+
+    expect(shownProducts()).toEqual([
+      "Snake Plant",
+      "Money Tree",
+      "Poinsettia",
+    ]);
+  });
+  // test if the price filter returns the correct products based on the price
+  test("shows only products at or above the minimum price", async () => {
+    await openShop();
+    setFilter('input[name="min-price"]', "30");
+
+    setFilter('input[name="min-price"]', "20");
+
+    expect(shownProducts()).toEqual([
+      "Snake Plant",
+      "Poinsettia",
+      "Tall Fiddle-Leaf Fig",
+    ]);
+  });
+
+  //test what the user see when their filter does not return any products or match their search criteria
+  test("shows a message when nothing matches", async () => {
+    await openShop();
+
+    setFilter(".shop-search input", "cactus");
+
+    expect(pagePart(".shop-results__empty").hidden).toBe(false);
+    expect(pagePart(".shop-results__count").textContent).toBe(
+      "Showing 0 of 6 products",
+    );
   });
 });
