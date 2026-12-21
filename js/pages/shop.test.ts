@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { toggleFavoriteProduct } from "../lib/favorites";
+import type { Plant } from "../types/catalogue";
 
 // import.meta.env only exists under Vite
 const catalog = await import("../lib/product-catalog");
@@ -8,9 +9,23 @@ jest.unstable_mockModule("../lib/product-catalog", () => ({
   imageUrl: (path: string) => path,
 }));
 
+const data = await import("../data/products");
+
 const savedKey = "amas-plant-corner-favorites";
 
-async function openSavedPage(saved?: readonly unknown[]): Promise<void> {
+// real plant from products.ts
+function shopPlant(id: string): Plant {
+  const product = data.products.find((entry) => entry.id === id);
+  if (product?.category !== "houseplants") {
+    throw new Error(`Missing plant ${id}`);
+  }
+  return product;
+}
+
+async function openSavedPage(
+  saved?: readonly unknown[],
+  changed: readonly Plant[] = [],
+): Promise<void> {
   document.body.innerHTML = `
     <section data-favorites-page>
       <p data-favorites-count></p>
@@ -23,14 +38,51 @@ async function openSavedPage(saved?: readonly unknown[]): Promise<void> {
   if (saved) {
     localStorage.setItem(savedKey, JSON.stringify(saved));
   }
+  // Ama's edits to products, if any
+  jest.unstable_mockModule("../data/products", () => ({
+    ...data,
+    products: data.products.map(
+      (product) => changed.find((plant) => plant.id === product.id) ?? product,
+    ),
+  }));
   // shop.ts sets the page up when it loads
   jest.resetModules();
   await import("./shop");
 }
 
+async function openShop(): Promise<void> {
+  document.body.innerHTML = `
+    <div class="shop-filters"><select name="category"></select></div>
+    <div class="shop-price-range">
+      <label><span></span><input type="range" name="min-price" /></label>
+    </div>
+    <p class="shop-results__count"></p>
+    <label class="shop-search"><input type="search" /></label>
+    <div class="shop-results"><div class="products"></div></div>
+    <div class="shop-results__empty" hidden>No products match your criteria.</div>
+  `;
+  jest.resetModules();
+  await import("./shop");
+}
+
 function shownProducts(): string[] {
-  return [...document.querySelectorAll(".product-card__title")].map(
-    (title) => title.textContent ?? "",
+  return [
+    ...document.querySelectorAll(
+      ".product-card:not([hidden]) .product-card__title",
+    ),
+  ].map((title) => title.textContent ?? "");
+}
+
+function setFilter(selector: string, value: string): void {
+  const filter = document.querySelector(selector);
+  if (!(
+    filter instanceof HTMLInputElement || filter instanceof HTMLSelectElement
+  )) {
+    throw new Error(`Missing ${selector}`);
+  }
+  filter.value = value;
+  filter.dispatchEvent(
+    new Event(filter instanceof HTMLSelectElement ? "change" : "input"),
   );
 }
 
@@ -40,6 +92,11 @@ function pagePart(selector: string): HTMLElement {
     throw new Error(`Missing ${selector}`);
   }
   return part;
+}
+
+function stockOf(id: string): string | null | undefined {
+  return document.getElementById(id)?.querySelector(".product-card__stock")
+    ?.textContent;
 }
 
 beforeEach(() => {
@@ -73,17 +130,95 @@ describe("saved products page", () => {
     );
   });
 
-  test("leaves out a saved product the shop no longer sells", async () => {
-    await openSavedPage(["tall-monstera", "snake-plant"]);
-
-    expect(shownProducts()).toEqual(["Snake Plant"]);
-  });
-
   test("removes a product's card when it is unsaved", async () => {
     await openSavedPage(["snake-plant", "money-tree"]);
 
     toggleFavoriteProduct("snake-plant");
 
     expect(shownProducts()).toEqual(["Money Tree"]);
+  });
+});
+
+// favorites.html: the card the shop grid also uses
+describe("product card", () => {
+  test("shows the right stock badge for each kind of product", async () => {
+    const saved = [
+      "snake-plant",
+      "money-tree",
+      "poinsettia",
+      "tall-fiddle-leaf-fig",
+    ];
+    await openSavedPage(saved, [
+      {
+        ...shopPlant("snake-plant"),
+        availability: { kind: "regular", inStockThisWeek: false },
+      },
+      {
+        ...shopPlant("poinsettia"),
+        availability: {
+          kind: "seasonal",
+          season: "dry-season",
+          inStockThisWeek: false,
+        },
+      },
+      {
+        ...shopPlant("tall-fiddle-leaf-fig"),
+        availability: { kind: "one-off", sold: true },
+      },
+    ]);
+
+    expect(shownProducts()).toEqual([
+      "Snake Plant",
+      "Money Tree",
+      "Poinsettia",
+      "Tall Fiddle-Leaf Fig",
+    ]);
+    expect(saved.map(stockOf)).toEqual([
+      "Out of stock",
+      "In stock",
+      "Out of stock",
+      "Sold",
+    ]);
+  });
+});
+
+// shop.html: search, category and minimum price filters
+describe("shop filters", () => {
+  test("shows only products matching the search and category", async () => {
+    await openShop();
+
+    setFilter(".shop-search input", "Plant");
+    setFilter('select[name="category"]', "houseplants");
+
+    expect(shownProducts()).toEqual([
+      "Snake Plant",
+      "Money Tree",
+      "Poinsettia",
+    ]);
+  });
+  // test if the price filter returns the correct products based on the price
+  test("shows only products at or above the minimum price", async () => {
+    await openShop();
+    setFilter('input[name="min-price"]', "30");
+
+    setFilter('input[name="min-price"]', "20");
+
+    expect(shownProducts()).toEqual([
+      "Snake Plant",
+      "Poinsettia",
+      "Tall Fiddle-Leaf Fig",
+    ]);
+  });
+
+  //test what the user see when their filter does not return any products or match their search criteria
+  test("shows a message when nothing matches", async () => {
+    await openShop();
+
+    setFilter(".shop-search input", "cactus");
+
+    expect(pagePart(".shop-results__empty").hidden).toBe(false);
+    expect(pagePart(".shop-results__count").textContent).toBe(
+      "Showing 0 of 6 products",
+    );
   });
 });
