@@ -60,3 +60,4 @@ A pre-commit hook runs lint-staged and the type check, and CI runs lint, formatt
 ## Further reading
 
 - [TypeScript write-up](docs/ee05/write-up.md): how the site moved to TypeScript and why the data model is shaped the way it is.
+- [EE06 write-up](docs/ee06/write-up.md): regression tests for unknown product IDs and accessibility behavior.
