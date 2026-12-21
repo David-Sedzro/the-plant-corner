@@ -22,15 +22,19 @@ npm ci
 npm run dev
 ```
 
-Checks and build:
+Checks, tests and build:
 
 ```bash
-npm run check     # type check, lint and formatting
-npm run build     # type check, then build into dist/
-npm run preview   # serve the built site
+npm run check         # type check, lint, formatting and tests
+npm test              # run the tests
+npm run test:random   # run the tests in random order
+npm run build         # type check, then build into dist/
+npm run preview       # serve the built site
 ```
 
-A pre-commit hook runs lint-staged and the type check, and CI runs lint, formatting and the build on every push and pull request. Pushes to `main` deploy to GitHub Pages.
+The tests use Jest with jsdom and sit beside the code they test, one `*.test.ts` file for each source file.
+
+A pre-commit hook runs lint-staged and the type check, and CI runs lint, formatting, the tests and the build on every push and pull request. Pushes to `main` deploy to GitHub Pages.
 
 ## Project structure
 
@@ -44,7 +48,8 @@ A pre-commit hook runs lint-staged and the type check, and CI runs lint, formatt
 │   ├── pages/            # one script per page
 │   ├── types/            # the data model
 │   ├── script.ts         # header basket, hero carousel and forms
-│   └── theme.ts
+│   ├── theme.ts
+│   └── **/*.test.ts      # tests, beside the code they test
 ├── partials/             # shared header and footer
 ├── public/images/
 ├── index.html
@@ -53,11 +58,11 @@ A pre-commit hook runs lint-staged and the type check, and CI runs lint, formatt
 ├── favorites.html        # Your Basket
 ├── plant-quiz.html
 ├── care-tips.html
+├── jest.config.js
 ├── tsconfig.json
 └── vite.config.js
 ```
 
-## Further reading
+## Further reading.
 
-- [TypeScript write-up](docs/ee05/write-up.md): how the site moved to TypeScript and why the data model is shaped the way it is.
-- [EE06 write-up](docs/ee06/write-up.md): regression tests for unknown product IDs and accessibility behavior.
+- [Testing write-up](docs/ee06/write-up.md): the "page came up empty" investigation, what the tests protect and what they don't, the review of each other's tests, and the added product-page and accessibility tests.
