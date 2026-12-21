@@ -71,9 +71,36 @@ It protects the fallback order: an old query parameter must not hide a valid pro
 
 ## 6. David's side: further test and review of my PRs
 
-### David's Improvement: accessibility tests.
+### David's additional test: accessibility (Create)
 
-David's further testing contribution was the accessibility suite in [PR #47](https://github.com/David-Sedzro/the-plant-corner/pull/47). It checks product-card names and image alternatives, contact-field labels and status announcements, and the send button's busy and recovery states. These are behaviors that can disappear without changing how the page looks to a sighted customer. Section 4 records my test-by-test review of that suite.
+**The case neither of us covered.** Every test either of us wrote checked what a visitor sees.
+None checked what a visitor who cannot see the page gets: a screen-reader user hears names,
+roles and states, and none of those had been tested. The investigation made this matter more:
+a page that looks empty to a sighted customer can also be empty to a screen-reader user when a
+name or role is missing.
+
+The tests cover the two customer-facing components visitors rely on most, the product card and
+the contact form. David added them in [commit b89a9dc](https://github.com/David-Sedzro/the-plant-corner/commit/b89a9dc)
+and [PR #47](https://github.com/David-Sedzro/the-plant-corner/pull/47):
+
+| Test                                                                 | What it protects                                                                                                               | File                                                           |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| Names the favourite button to add or remove its plant                | The heart says which plant it saves and whether it is saved, rather than being announced as an unnamed button.                 | [`shop.test.ts:233`](../../js/pages/shop.test.ts#L233)         |
+| Uses the product's alt text for each card image                      | Each product photo has its own description from `photo.alt` in the catalogue.                                                  | [`shop.test.ts:246`](../../js/pages/shop.test.ts#L246)         |
+| Marks the name as a heading, names the link and hides the heart icon | Visitors can navigate by product heading, the link identifies its destination, and the decorative icon is not announced twice. | [`shop.test.ts:258`](../../js/pages/shop.test.ts#L258)         |
+| Labels each field the visitor fills in                               | Every contact field, read from the real `index.html`, has a spoken label.                                                      | [`script.test.ts:112`](../../js/script.test.ts#L112)           |
+| Marks the result message as a status                                 | “Thanks” or an error is announced without moving focus, so the visitor knows whether Ama received the message.                 | [`script.test.ts:128`](../../js/script.test.ts#L128)           |
+| Marks the send button busy while sending                             | The button is disabled and marked `aria-busy` while sending, preventing a second submission and communicating the wait.        | [`web3forms.test.ts:189`](../../js/lib/web3forms.test.ts#L189) |
+| Restores the send button after sending fails                         | After a failure, the visitor can try again; the button does not stay disabled.                                                 | [`web3forms.test.ts:205`](../../js/lib/web3forms.test.ts#L205) |
+
+**Why it was worth adding.** These attributes have no visible effect, so removing one may
+break nothing a sighted tester notices. Before these tests, nothing in the suite would notice
+either. David reports break-checking the behaviors: removing an attribute or label covered by
+these checks makes the matching test fail.
+
+**What it does not protect.** The tests check DOM attributes in jsdom, not what a screen reader
+actually says. They do not test keyboard focus, colour contrast or the contact form's
+`autocomplete` hints. Those still need a manual check in a real browser.
 
 ### His review of my tests
 
@@ -87,7 +114,4 @@ broke:
 | **Optional:** the pickup fixtures were already sorted and had no expired booking, so the test did not prove sorting or expiry filtering. | I changed the data so the test checks sorting and removal of past bookings.      | Updated; David's approval says the new data catches both regressions. |
 | **Optional:** the selected shop category had only one product, so the test did not prove search and category filters work together.      | I changed the scenario to exercise both filters against multiple products.       | Updated; the combined-filter behavior is now observable by the test.  |
 
-His [initial blocking comment](https://github.com/David-Sedzro/the-plant-corner/pull/46#discussion_r4994005395), [optional test-quality review](https://github.com/David-Sedzro/the-plant-corner/pull/46#issuecomment-7891448487), and [final approval](https://github.com/David-Sedzro/the-plant-corner/pull/46#pullrequestreview-6438281128)show the review and how I addressed it.
-
-David is also the requested reviewer on my current [PR #48](https://github.com/David-Sedzro/the-plant-corner/pull/48), but GitHub has no review or comment from him on that PR yet. I have left it as pending rather than writing a review on his
-behalf.
+His [initial blocking comment](https://github.com/David-Sedzro/the-plant-corner/pull/46#discussion_r4994005395), [optional test-quality review](https://github.com/David-Sedzro/the-plant-corner/pull/46#issuecomment-7891448487), and [final approval](https://github.com/David-Sedzro/the-plant-corner/pull/46#pullrequestreview-6438281128) show the review and how I addressed it.
